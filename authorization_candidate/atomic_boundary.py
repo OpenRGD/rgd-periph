@@ -45,6 +45,7 @@ class LocalFence:
         self._generation = 0
         self._available = True
         self._revoked = set()
+        self._fault = threading.Event()
 
     @contextmanager
     def guard(self, deadline):
@@ -56,47 +57,57 @@ class LocalFence:
         finally:
             self._lock.release()
 
-    def invalidate(self, deadline):
-        """Trusted authority notification only, never an RPC/JSON operation.
+    def _advance(self):
+        if self._generation == MAX_FENCE:
+            self._available = False
+            raise t.AuthorityUnavailable("fence_exhausted")
+        self._generation += 1
 
-        Conservative global invalidation of in-flight work. A subsequent new
-        request must resolve fresh current authority, not reuse a context.
-        """
-        with self.guard(deadline):
-            if self._generation == MAX_FENCE:
-                self._available = False
-                raise t.AuthorityUnavailable("fence_exhausted")
-            self._generation += 1
+    @contextmanager
+    def _notification_guard(self, deadline):
+        # A notification that could not be serialized is not acknowledged.
+        # Poison the profile so subsequent probes/releases cannot rely on it.
+        try:
+            with self.guard(deadline):
+                yield
+        except BaseException:
+            self._fault.set()
+            raise
+
+    def invalidate(self, deadline):
+        """Trusted authority notification only, never an RPC/JSON operation."""
+        with self._notification_guard(deadline):
+            self._advance()
 
     def revoke(self, kind, authority, reference, deadline):
         """Trusted local deny notification; not a remotely exposed API."""
         if (kind not in ("session", "grant", "receipt") or not valid_token(authority)
                 or not (valid_token(reference, UUID) if kind == "receipt" else valid_token(reference))):
             raise t.ReviewError("invalid_revocation_reference")
-        with self.guard(deadline):
+        with self._notification_guard(deadline):
             key = (kind, authority, reference)
             if key in self._revoked:
                 return
-            if len(self._revoked) >= MAX_REVOCATIONS or self._generation == MAX_FENCE:
+            if len(self._revoked) >= MAX_REVOCATIONS:
                 self._available = False
                 raise t.AuthorityUnavailable("revocation_capacity_exhausted")
+            self._advance()
             self._revoked.add(key)
-            self._generation += 1
 
     def allowed(self, context, intent, receipt):
-        return self._available and not any(key in self._revoked for key in (
+        return self._available and not self._fault.is_set() and not any(key in self._revoked for key in (
             ("session", context.principal.issuer_id, context.principal.session_id),
             ("grant", context.policy_authority_id, intent["grant_id"]),
             ("receipt", context.policy_authority_id, receipt),
         ))
 
     def fail_closed(self, deadline):
-        with self.guard(deadline):
+        with self._notification_guard(deadline):
             self._available = False
 
     def generation(self):
         # Called only while guard is held.
-        if not self._available:
+        if not self._available or self._fault.is_set():
             raise t.AuthorityUnavailable("fence_unavailable")
         return self._generation
 
@@ -214,7 +225,8 @@ class FencedStatusProfile:
                 outcome = "denied" if r.record(audit, intent, peer, "decision", "denied", deadline) else "audit_unavailable"
                 self._emit(stream, intent, outcome, deadline)
                 return
-            if not _refresh(resolver, peer, intent, context, receipt, since, deadline):
+            if (not _refresh(resolver, peer, intent, context, receipt, since, deadline)
+                    or not fence.allowed(context, intent, receipt)):
                 outcome = "authority_unavailable"
                 if not r.record(audit, intent, peer, "decision", outcome, deadline):
                     outcome = "audit_unavailable"
@@ -230,7 +242,8 @@ class FencedStatusProfile:
                 return
             # Recheck after the durable commit before any probe. A receipt
             # remains consumed even if the authority/clock fails here.
-            if not _refresh(resolver, peer, intent, context, receipt, since, deadline):
+            if (not _refresh(resolver, peer, intent, context, receipt, since, deadline)
+                    or not fence.allowed(context, intent, receipt)):
                 status, outcome = None, "authority_unavailable"
             else:
                 try:
@@ -261,8 +274,9 @@ class FencedStatusProfile:
             if not r.record(audit, intent, peer, "release", release, deadline, **refs):
                 self._emit(stream, intent, "audit_unavailable", deadline)
                 return
-            if release != "release_allowed" or not _refresh(
-                    resolver, peer, intent, context, receipt, since, deadline):
+            if (release != "release_allowed" or not _refresh(
+                    resolver, peer, intent, context, receipt, since, deadline)
+                    or not fence.allowed(context, intent, receipt)):
                 # A committed release decision is not proof of transmission.
                 self._emit(stream, intent, "authority_unavailable", deadline)
                 return

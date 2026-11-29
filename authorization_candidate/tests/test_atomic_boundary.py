@@ -271,6 +271,26 @@ class FencedBoundary(OwnerFixture, unittest.TestCase):
         self.assertEqual(len(self.calls), 1)
         self.assertEqual(self.phases()[-1], "replay_denied")
 
+    def test_unserialized_revocation_poison_blocks_later_requests(self):
+        outcomes = []
+        def notify():
+            try:
+                self.fence.revoke("grant", "fixture-policy", "fixture-grant",
+                                  time.monotonic()+0.05)
+            except TimeoutError:
+                outcomes.append("timeout")
+        with self.fence.guard(time.monotonic()+2):
+            thread = threading.Thread(target=notify)
+            thread.start()
+            thread.join(1)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(outcomes, ["timeout"])
+            with self.assertRaises(t.AuthorityUnavailable):
+                self.fence.generation()
+        request, authority = self.inputs_live()
+        self.outcome(request, authority, "authority_unavailable")
+        self.assertEqual(self.calls, [])
+
     def test_local_revocation_overflow_fails_closed(self):
         with patch.object(a, "MAX_REVOCATIONS", 1):
             self.fence.revoke("grant", "fixture-policy", "first", time.monotonic()+2)
