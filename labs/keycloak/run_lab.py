@@ -18,6 +18,7 @@ import time
 from uuid import uuid4
 
 from provider_checks import CheckFailure, run_checks
+from authorization_candidate.provider_identity import IdentityDenied
 
 # Digests observed independently in both initial push and PR pulls.
 KEYCLOAK = ("quay.io/keycloak/keycloak:26.8.2-3",
@@ -137,7 +138,13 @@ def realm_config(root, redirect):
                 "protocolMapper": "oidc-audience-mapper", "consentRequired": False,
                 "config": {"included.client.audience": "rgd-reader",
                            "id.token.claim": "false", "access.token.claim": "true",
-                           "introspection.token.claim": "true"}}]}],
+                           "introspection.token.claim": "true"}},
+                # With explicit empty default scopes Keycloak may omit sub on
+                # persistent human access tokens. Use its actual subject mapper,
+                # never fabricate a subject in the resource-server adapter.
+                {"name": "provider-subject", "protocol": "openid-connect",
+                 "protocolMapper": "oidc-sub-mapper", "consentRequired": False,
+                 "config": {"access.token.claim": "true", "introspection.token.claim": "true"}}]}],
         "defaultDefaultClientScopes": [], "defaultOptionalClientScopes": [],
         "users": [{"id": subject, "username": "synthetic-operator", "enabled": True,
                    "email": "synthetic@example.invalid", "emailVerified": True,
@@ -257,6 +264,6 @@ if __name__ == "__main__":
     except Exception as error:
         # Print class/safe predefined check code only. No credential-bearing
         # HTTP bodies, request URLs, config, container logs or raw tracebacks.
-        print("FAIL provider lab:", str(error) if isinstance(error, (LabFailure, CheckFailure)) else type(error).__name__,
+        print("FAIL provider lab:", str(error) if isinstance(error, (LabFailure, CheckFailure, IdentityDenied)) else type(error).__name__,
               file=sys.stderr)
         sys.exit(1)

@@ -276,6 +276,24 @@ def run_checks(origin, realm, scope, callback, private, pwd, seed, subject):
         now = int(time.time())
         return project_current(row, expectation, pin(private, name), utc_lower=now, utc_upper=now)
 
+    # Only shape and equality diagnostics, no subjects, claims, certs or tokens.
+    for label, row, profile, name in (("human", hr, hp, "rgd-human"),
+                                       ("workload", wr, wp, "rgd-workload")):
+        print("INTROSPECTION SHAPE", label, json.dumps({
+            "active": row.get("active") is True,
+            "issuer_matches": row.get("iss") == profile.issuer,
+            "subject_present": type(row.get("sub")) is str and bool(row.get("sub")),
+            "subject_matches_provisioned": (row.get("sub") == profile.subject) if profile.subject is not None else None,
+            "client_matches": row.get("client_id") == profile.client_id,
+            "azp_matches": row.get("azp", profile.client_id) == profile.client_id,
+            "audience_exact": row.get("aud") in (profile.audience, [profile.audience]),
+            "scope_present": type(row.get("scope")) is str and profile.required_scope in row.get("scope", "").split(" "),
+            "access_type_matches": row.get("token_type") == "Bearer" and row.get("typ", "Bearer") == "Bearer",
+            "certificate_confirmation_present": type(row.get("cnf")) is dict,
+            "session_present": bool(row.get("sid") or row.get("session_state")),
+            "iat_present": type(row.get("iat")) is int,
+            "exp_present": type(row.get("exp")) is int,
+        }, sort_keys=True), flush=True)
     hv = project(hr, hp, "rgd-human")
     wv = project(wr, wp, "rgd-workload")
     require(hv.subject == subject and hv.session is not None and hv.actor_kind == "human"
