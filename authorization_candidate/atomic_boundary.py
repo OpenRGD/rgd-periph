@@ -189,8 +189,12 @@ class FencedStatusProfile:
     def __init__(self, owner, audit, resolver, fence):
         if type(owner) is not RestrictedOwner or type(audit) is not DurableAuditLedger:
             raise t.ReviewError("restricted_owner_and_durable_audit_required")
-        if type(fence) is not LocalFence or not callable(getattr(resolver, "refresh", None)):
+        # Late import keeps the C.3 comparison profile available and avoids a cycle.
+        from .durable_revocation import DurableFence
+        if type(fence) not in (LocalFence, DurableFence) or not callable(getattr(resolver, "refresh", None)):
             raise t.ReviewError("live_authority_fence_required")
+        if type(fence) is DurableFence:
+            fence.check_profile_binding(owner, audit)
         self._owner = owner
         self._audit = audit
         self._resolver = resolver

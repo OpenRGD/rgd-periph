@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:periph:authorization:revocation-checkpoint:v0.1-candidate",
+  "title": "Cumulative revocation checkpoint claim, no authority",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "binding",
+    "sequence",
+    "revoked",
+    "grants_authority",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd.periph.revocation-checkpoint.v0.1-candidate"
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority_id",
+        "lineage_id",
+        "host_id",
+        "audience",
+        "audit_ledger_id"
+      ],
+      "properties": {
+        "authority_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+        },
+        "lineage_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "host_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "audience": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+        },
+        "audit_ledger_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "revoked": {
+      "type": "array",
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "authority_id",
+          "reference"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "session",
+              "grant",
+              "receipt"
+            ]
+          },
+          "authority_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "receipt"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reference": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "actuation_enabled": {
+      "const": false
+    }
+  }
+}
