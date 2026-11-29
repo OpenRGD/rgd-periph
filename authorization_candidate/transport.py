@@ -15,7 +15,7 @@ import ssl
 import time
 from typing import Protocol
 
-from .evaluate import TrustedContext, context_ok, evaluate, exact_tree, valid, valid_token
+from .evaluate import TrustedContext, UUID, context_ok, evaluate, exact_tree, valid, valid_token
 
 from jsonschema import Draft202012Validator
 
@@ -46,6 +46,9 @@ class ResolvedSession:
     peer: Peer
     intent: dict
     context: TrustedContext
+    # Non-secret receipt reference verified by the external resolver.
+    # Review-only 0.3B may omit it; restricted status requires it.
+    receipt_id: str | None = None
 
 
 class IdentityResolver(Protocol):
@@ -200,23 +203,26 @@ def resolve_review(request, peer, resolver, deadline):
                 or resolved.intent != intent or not context_ok(resolved.context)
                 or resolved.context.principal.client_id != peer.client_id
                 or resolved.context.mode != "delegated"):
-            return "denied", None
+            return "denied", None, None
         # Detach the mutable fixture policy/receipt contents before evaluating.
         context = deepcopy(resolved.context)
         decision = evaluate(intent, context.verified_policy, context)
         remaining(deadline)
         if decision["decision"] != "eligible_for_host_review":
-            return "denied", None
-        return "eligible_for_host_review", context
+            return "denied", None, None
+        receipt = resolved.receipt_id
+        if receipt is not None and not valid_token(receipt, UUID):
+            return "denied", None, None
+        return "eligible_for_host_review", context, receipt
     except Exception:
         # Authority/validation failure is not an invitation to use cached grants.
         # Never include callback exceptions, raw credentials or policy in a reply.
-        return "authority_unavailable", None
+        return "authority_unavailable", None, None
 
 
 def review(request, peer, resolver, deadline):
     """Status metadata eligibility only. Never calls the host broker."""
-    outcome, _ = resolve_review(request, peer, resolver, deadline)
+    outcome, _, _ = resolve_review(request, peer, resolver, deadline)
     return report(request["intent"], outcome)
 
 

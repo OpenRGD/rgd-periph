@@ -40,7 +40,7 @@ class Audit:
         return True
 
 
-class ReadOnlyBoundary(fixtures.TLSFixture, unittest.TestCase):
+class OwnerFixture(fixtures.TLSFixture):
     def setUp(self):
         self.calls = []
         self.raw_requests = []
@@ -120,6 +120,7 @@ class ReadOnlyBoundary(fixtures.TLSFixture, unittest.TestCase):
             self.assertIsNone(result["status"])
         return result
 
+class ReadOnlyBoundary(OwnerFixture, unittest.TestCase):
     def test_real_tls_owner_status_after_audit_admission(self):
         request, authority = self.status_inputs()
         original = self.port.read
@@ -137,8 +138,8 @@ class ReadOnlyBoundary(fixtures.TLSFixture, unittest.TestCase):
         self.assertEqual(len(self.calls), 1)
         self.assertEqual(self.raw_requests, [r.owner_request(request["intent"])])
         self.assertEqual(cli.validate_reply(status, self.raw_requests[0]), status)
-        self.assertEqual([x["phase"] for x in self.audit.records], ["decision", "result"])
-        self.assertEqual(self.audit.records[-1]["outcome"], "observed")
+        self.assertEqual([x["phase"] for x in self.audit.records], ["decision", "result", "release"])
+        self.assertEqual(self.audit.records[-1]["outcome"], "release_allowed")
         self.assertNotIn(request["session_handle"], json.dumps(self.audit.records))
         self.assertNotIn("status_revision", json.dumps(self.audit.records))
         self.assertEqual(len(self.broker.history), 0)

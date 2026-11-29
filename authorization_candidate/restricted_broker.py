@@ -17,6 +17,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
 from . import transport as t
+from .audit_contract import VERSION as AUDIT_VERSION, ReplayDenied, validate_event
 from .evaluate import SCOPE_ID, evaluate, exact_tree, valid_token
 
 REQUEST = "openrgd.periph.status-request.v0.1-candidate"
@@ -31,7 +32,7 @@ if "date-time" not in FORMAT.checkers:
 
 class AuditSink(Protocol):
     def append(self, record: dict, deadline: float) -> bool:
-        """Record minimal audit metadata or fail. Durability is a later gate."""
+        """Commit minimal audit metadata or fail; C.2 supplies a durable sink."""
         ...
 
 
@@ -147,17 +148,30 @@ class OwnerStatusPort:
         return deepcopy(status)
 
 
-def record(audit, intent, peer, phase, outcome, deadline):
-    """No credential, token, raw certificate, status body or exception detail."""
-    row = {"request_id": intent["request_id"], "scope": deepcopy(intent["scope"]),
+def record(audit, intent, peer, phase, outcome, deadline, *, context=None,
+           receipt_id=None, observed_revision=None):
+    """Minimal refs, not handle, certificate, payload, proof or exception."""
+    row = {"schema_version": AUDIT_VERSION,
+           "request_id": intent["request_id"], "scope": deepcopy(intent["scope"]),
            "client_id": peer.client_id, "capability": "peripheral.status.read",
            "policy_revision": intent["policy_revision"], "phase": phase,
-           "outcome": outcome}
+           "outcome": outcome, "observed_revision": observed_revision,
+           "principal": context.principal.record() if context else None,
+           "grant_id": intent["grant_id"] if context else None,
+           "authority_id": context.policy_authority_id if context else None,
+           "receipt_id": receipt_id if context else None,
+           "clock_domain": context.clock_domain if context else None,
+           "grants_authority": False, "actuation_enabled": False}
     try:
+        validate_event(row)
         t.remaining(deadline)
         accepted = audit is not None and audit.append(row, deadline) is True
         t.remaining(deadline)
         return accepted
+    except ReplayDenied:
+        if phase == "decision" and outcome == "admitted_read":
+            raise
+        return False
     except Exception:
         return False
 
@@ -179,13 +193,19 @@ def read_status(request, peer, resolver, port, audit, deadline):
     intent = deepcopy(request["intent"])
     # Count time spent resolving, conservatively, against the returned lifetime.
     resolved_at = time.monotonic()
-    outcome, context = t.resolve_review(review_request(request), peer, resolver, deadline)
+    outcome, context, receipt_id = t.resolve_review(review_request(request), peer, resolver, deadline)
+    if outcome == "eligible_for_host_review" and receipt_id is None:
+        outcome, context = "denied", None
     if outcome != "eligible_for_host_review":
         if not record(audit, intent, peer, "decision", outcome, deadline):
             return response(intent, "audit_unavailable")
         return response(intent, outcome)
-    if not record(audit, intent, peer, "decision", "admitted_read", deadline):
-        return response(intent, "audit_unavailable")
+    refs = {"context": context, "receipt_id": receipt_id}
+    try:
+        if not record(audit, intent, peer, "decision", "admitted_read", deadline, **refs):
+            return response(intent, "audit_unavailable")
+    except ReplayDenied:
+        return response(intent, "denied")
     if not still_current(intent, context, resolved_at, deadline):
         outcome = "authority_unavailable"
         status = None
@@ -200,13 +220,17 @@ def read_status(request, peer, resolver, port, audit, deadline):
             outcome, status = "status_unavailable", None
         if not still_current(intent, context, resolved_at, deadline):
             outcome, status = "authority_unavailable", None
-    if not record(audit, intent, peer, "result", outcome, deadline):
+    revision = status["status_revision"] if outcome == "observed" else None
+    if not record(audit, intent, peer, "result", outcome, deadline,
+                  observed_revision=revision, **refs):
         return response(intent, "audit_unavailable")
-    # Never disclose an observed status after the snapshot's time budget expires.
-    if outcome == "observed" and not still_current(intent, context, resolved_at, deadline):
-        if not record(audit, intent, peer, "release", "authority_unavailable", deadline):
+    if outcome == "observed":
+        release = "release_allowed" if still_current(intent, context, resolved_at, deadline) else "authority_unavailable"
+        if not record(audit, intent, peer, "release", release, deadline, **refs):
             return response(intent, "audit_unavailable")
-        return response(intent, "authority_unavailable")
+        # Release record is a local decision, never evidence of delivery.
+        if release != "release_allowed" or not still_current(intent, context, resolved_at, deadline):
+            return response(intent, "authority_unavailable")
     return check("response", response(intent, outcome, status))
 
 

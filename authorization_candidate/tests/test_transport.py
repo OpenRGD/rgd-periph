@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 import threading
 import time
 import unittest
+from uuid import uuid4
 
 from authorization_candidate import transport as t
 from authorization_candidate.evaluate import TrustedContext, validator as auth_validator
@@ -102,7 +103,7 @@ class TLSFixture:
         context = replace(context, verified_policy=deepcopy(policy), **changes)
         handle = secrets.token_hex(32)
         peer = t.Peer(context.principal.client_id, self.pin("client"))
-        resolved = t.ResolvedSession(peer, deepcopy(intent), context)
+        resolved = t.ResolvedSession(peer, deepcopy(intent), context, str(uuid4()))
         authority = FixtureAuthority(handle, resolved)
         request = {"schema_version": "openrgd.periph.review-request.v0.1-candidate",
                    "session_handle": handle, "intent": intent}
