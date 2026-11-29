@@ -79,8 +79,7 @@
             "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
           },
           "reference": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+            "type": "string"
           }
         },
         "allOf": [
@@ -97,6 +96,14 @@
                 "reference": {
                   "type": "string",
                   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "reference": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
                 }
               }
             }

@@ -179,6 +179,16 @@ class RevocationState(unittest.TestCase):
             with self.assertRaises(v.RevocationError):
                 v.validate_checkpoint(cp, self.binding)
 
+    def test_receipt_uuid_accepts_numeric_and_alpha_first_hex(self):
+        for receipt in ("01234567-89ab-4def-8abc-0123456789ab",
+                        "a1234567-89ab-4def-8abc-0123456789ab"):
+            cp = checkpoint(self.binding, 1, {("receipt", "fixture-policy", receipt)})
+            self.assertEqual(v.validate_checkpoint(cp, self.binding), cp)
+        cp = checkpoint(self.binding, 1, {("grant", "fixture-policy", "fixture-grant")})
+        cp["revoked"][0]["reference"] = "01234567-89ab-4def-8abc-0123456789ab"
+        with self.assertRaises(v.RevocationError):
+            v.validate_checkpoint(cp, self.binding)
+
     def test_creation_only_lock_and_exact_binding(self):
         with self.assertRaises(FileExistsError):
             v.RevocationStore.initialize(self.path, self.binding)
