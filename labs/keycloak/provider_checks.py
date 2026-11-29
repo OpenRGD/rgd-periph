@@ -102,12 +102,10 @@ def success(client, url, fields):
 
 
 def denied(client, url, fields):
-    try:
-        status, _, _ = call(client, url, fields)
-        return status in (400, 401, 403)
-    except (URLError, ssl.SSLError, OSError):
-        # TLS failure is expected for a deliberately invalid client cert.
-        return True
+    # In this request-mode mTLS lab wrong/missing client certificates are
+    # refused by OAuth client authentication. Network failure is NOT PASS.
+    status, _, _ = call(client, url, fields)
+    return status in (400, 401, 403)
 
 
 class Forms(HTMLParser):
@@ -192,6 +190,14 @@ def auth_code(private, origin, auth, callback, scope, pwd, seed, *, after_counte
             exact(time.monotonic() < limit, "otp_counter_timeout")
             time.sleep(0.5)
     counter = int(time.time())//30
+    # Negative MFA test: choose an OTP outside the accepted lookahead window.
+    nearby = {totp(seed, i) for i in range(counter-2, counter+3)}
+    wrong_otp = next(f"{n:06d}" for n in range(1000000) if f"{n:06d}" not in nearby)
+    response, loc = follow(browser, origin, call(browser, local_url(origin, urljoin(origin, action)),
+        {**hidden, "otp": wrong_otp}), callback)
+    exact(response[0] == 200 and loc is None, "incorrect_otp_not_denied")
+    action, hidden = Forms(response[2]).get("kc-otp-login-form")
+    counter = int(time.time())//30
     response, loc = follow(browser, origin, call(browser, local_url(origin, urljoin(origin, action)),
         {**hidden, "otp": totp(seed, counter)}), callback)
     exact(loc is not None and loc.get("state") == [state] and len(loc.get("code", [])) == 1
@@ -242,7 +248,7 @@ def run_checks(origin, realm, scope, callback, private, pwd, seed, subject):
     require(denied(human, token, {"grant_type": "client_credentials", "client_id": "rgd-human",
                                 "scope": scope}), "05 human client cannot mint workload token")
     code, verifier, counter = auth_code(private, origin, auth, callback, scope, pwd, seed)
-    require(True, "06 human interactive form password plus TOTP required; code and state")
+    require(True, "06 human password alone and incorrect TOTP denied; valid TOTP yields code/state")
     fields = token_fields(code, verifier, callback)
     human_tokens = success(human, token, fields)
     require(type(human_tokens.get("access_token")) is str and bool(human_tokens.get("id_token")),

@@ -19,8 +19,11 @@ from uuid import uuid4
 
 from provider_checks import CheckFailure, run_checks
 
-KEYCLOAK = "quay.io/keycloak/keycloak:26.8.2-3"
-POSTGRES = "docker.io/library/postgres:17.12-bookworm"
+# Digests observed independently in both initial push and PR pulls.
+KEYCLOAK = ("quay.io/keycloak/keycloak:26.8.2-3",
+            "quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3")
+POSTGRES = ("docker.io/library/postgres:17.12-bookworm",
+            "postgres@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7")
 REALM = "rgd-identity-lab"
 CLIENTS = ("rgd-human", "rgd-workload", "rgd-reader", "rgd-other-reader")
 SCOPE = "rgd.identity.review"
@@ -42,20 +45,15 @@ def command(*args, timeout=120, capture=True):
     return proc.stdout.decode("utf-8", errors="replace") if capture else ""
 
 
-def image(tag):
-    command("docker", "pull", "--platform", "linux/amd64", tag, timeout=240)
-    data = json.loads(command("docker", "image", "inspect", tag))[0]
+def image(profile):
+    tag, expected = profile
+    command("docker", "pull", "--platform", "linux/amd64", expected, timeout=240)
+    data = json.loads(command("docker", "image", "inspect", expected))[0]
     digests = data.get("RepoDigests", [])
-    repository = tag.rsplit(":", 1)[0]
-    matches = [x for x in digests if re.fullmatch(r"[^@]+@sha256:[a-f0-9]{64}", x)
-               and (x.split("@")[0] == repository or
-                    x.split("@")[0] == repository.removeprefix("docker.io/library/"))]
-    if not matches:
-        raise LabFailure("image_digest_missing")
-    pin = sorted(matches)[0]
-    # Run the exact pulled content, not a mutable tag.
-    print("IMAGE", tag, pin, flush=True)
-    return pin
+    if expected not in digests or not re.fullmatch(r"[^@]+@sha256:[a-f0-9]{64}", expected):
+        raise LabFailure("image_digest_mismatch")
+    print("IMAGE", tag, expected, flush=True)
+    return expected
 
 
 def openssl(*args):
@@ -149,7 +147,8 @@ def realm_config(root, redirect):
                        {"type": "otp",
                         "secretData": json.dumps({"value": seed}),
                         "credentialData": json.dumps({"subType": "totp", "digits": 6,
-                            "counter": 0, "period": 30, "algorithm": "HmacSHA1"})}]}],
+                            "counter": 0, "period": 30, "algorithm": "HmacSHA1",
+                            "secretEncoding": "BASE32"})}]}],
     }
     mount = root / "realm"
     mount.mkdir(mode=0o755)
