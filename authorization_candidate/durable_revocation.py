@@ -340,7 +340,7 @@ class DurableFence(a.LocalFence):
                 raise RevocationError("unverified_checkpoint")
             checkpoint = validate_checkpoint(deepcopy(verified.checkpoint), self.store.binding)
             old = state["checkpoint"]
-            if (old is not None and (checkpoint["sequence"] < old["sequence"]
+            if old is not None and (checkpoint["sequence"] < old["sequence"]
                     or (checkpoint["sequence"] == old["sequence"] and checkpoint != old)
                     or (state["pending"] and checkpoint["sequence"] <= old["sequence"])):
                 raise RevocationError("stale_or_conflicting_checkpoint")
