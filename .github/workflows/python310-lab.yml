@@ -37,7 +37,11 @@ jobs:
           python --version
           python -c 'import ssl; print(ssl.OPENSSL_VERSION)'
           sed -n 's/ --hash=sha256:.*$//p' requirements-host.lock.txt > "$RUNNER_TEMP/versions.txt"
+          # rpds-py 2026.9.1 has no cp310 wheel (discovery 46221727643).
+          # Separate lab-only candidate; no modification of the 3.12 lock.
+          sed -i 's/^rpds-py==2026\.9\.1$/rpds-py==0.30.0/' "$RUNNER_TEMP/versions.txt"
           test "$(wc -l < "$RUNNER_TEMP/versions.txt")" = 8
+          grep -Fx "rpds-py==0.30.0" "$RUNNER_TEMP/versions.txt"
           python -m pip download --only-binary=:all: --no-deps -r "$RUNNER_TEMP/versions.txt" --dest "$RUNNER_TEMP/wheels"
           (cd "$RUNNER_TEMP/wheels" && sha256sum *.whl | sort -k2)
           echo "Discovery only; no Python 3.10 acceptance or runtime package change."
