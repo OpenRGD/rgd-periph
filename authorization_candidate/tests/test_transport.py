@@ -40,7 +40,7 @@ class FixtureAuthority:
         return self.resolved
 
 
-class TransportCandidate(unittest.TestCase):
+class TLSFixture:
     @classmethod
     def setUpClass(cls):
         cls.tmp = TemporaryDirectory()
@@ -108,6 +108,7 @@ class TransportCandidate(unittest.TestCase):
                    "session_handle": handle, "intent": intent}
         return request, authority
 
+class TransportCandidate(TLSFixture, unittest.TestCase):
     def exchange(self, request, authority, *, client="client", hostname="periph-lab.invalid",
                  pin=None, handler=None):
         left, right = socket.socketpair()

@@ -1,4 +1,4 @@
-name: PERIPH 0.3A/B authorization and transport lab
+name: PERIPH 0.3A/B/C.1 authorization and restricted broker lab
 on:
   push:
     paths:
@@ -7,6 +7,8 @@ on:
       - 'contracts/transport/**'
       - 'docs/OPERATOR-AUTHORIZATION.md'
       - 'docs/AUTHENTICATED-TRANSPORT.md'
+      - 'docs/RESTRICTED-BROKER.md'
+      - 'services/peripheral-manager/**'
       - '.github/workflows/authorization-candidate.yml'
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - 'contracts/transport/**'
       - 'docs/OPERATOR-AUTHORIZATION.md'
       - 'docs/AUTHENTICATED-TRANSPORT.md'
+      - 'docs/RESTRICTED-BROKER.md'
+      - 'services/peripheral-manager/**'
       - '.github/workflows/authorization-candidate.yml'
   workflow_dispatch:
 permissions:

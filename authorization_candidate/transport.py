@@ -188,26 +188,36 @@ def report(intent, outcome):
             "status_observed": False, "grants_authority": False, "actuation_enabled": False}
 
 
-def review(request, peer, resolver, deadline):
-    """Status metadata eligibility only. Never calls the host broker."""
+def resolve_review(request, peer, resolver, deadline):
+    """Resolve once, return adapter-owned context, never a reusable decision token."""
     check("request", request)
     intent = deepcopy(request["intent"])
     try:
         remaining(deadline)
         resolved = resolver.resolve(request["session_handle"], peer, deepcopy(intent), deadline)
         remaining(deadline)
-    except (AuthorityUnavailable, TimeoutError):
-        return report(intent, "authority_unavailable")
-    if (type(resolved) is not ResolvedSession or resolved.peer != peer
-            or resolved.intent != intent or not context_ok(resolved.context)
-            or resolved.context.principal.client_id != peer.client_id
-            or resolved.context.mode != "delegated"):
-        return report(intent, "denied")
-    context = resolved.context
-    decision = evaluate(intent, context.verified_policy, context)
-    if decision["decision"] != "eligible_for_host_review":
-        return report(intent, "denied")
-    return report(intent, "eligible_for_host_review")
+        if (type(resolved) is not ResolvedSession or resolved.peer != peer
+                or resolved.intent != intent or not context_ok(resolved.context)
+                or resolved.context.principal.client_id != peer.client_id
+                or resolved.context.mode != "delegated"):
+            return "denied", None
+        # Detach the mutable fixture policy/receipt contents before evaluating.
+        context = deepcopy(resolved.context)
+        decision = evaluate(intent, context.verified_policy, context)
+        remaining(deadline)
+        if decision["decision"] != "eligible_for_host_review":
+            return "denied", None
+        return "eligible_for_host_review", context
+    except Exception:
+        # Authority/validation failure is not an invitation to use cached grants.
+        # Never include callback exceptions, raw credentials or policy in a reply.
+        return "authority_unavailable", None
+
+
+def review(request, peer, resolver, deadline):
+    """Status metadata eligibility only. Never calls the host broker."""
+    outcome, _ = resolve_review(request, peer, resolver, deadline)
+    return report(request["intent"], outcome)
 
 
 def serve_connected(raw, context, *, peer_pins, resolver, timeout=DEADLINE_SEC):
