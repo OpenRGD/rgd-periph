@@ -100,6 +100,13 @@ class TLSFixture:
 
     def inputs(self, **changes):
         intent, policy, context = fixture(cap="peripheral.status.read", mode="delegated")
+        # Real socketpair/SQLite labs may be scheduled slowly on shared runners.
+        # Keep synthetic status lifetime above the 3s exchange budget; explicit
+        # expiry tests still override context and the production TTL is unchanged.
+        intent["expires_ms"] = 6000
+        policy["expires_ms"] = 7000
+        policy["grants"][0]["expires_ms"] = 8000
+        context = replace(context, session_expires_ms=6500)
         context = replace(context, verified_policy=deepcopy(policy), **changes)
         handle = secrets.token_hex(32)
         peer = t.Peer(context.principal.client_id, self.pin("client"))
