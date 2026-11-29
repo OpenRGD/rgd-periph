@@ -77,6 +77,8 @@ def project_current(row, expected, peer_sha256, *, utc_lower, utc_upper):
         raise IdentityDenied("invalid_local_expectation")
     if type(row) is not dict or row.get("active") is not True:
         raise IdentityDenied("inactive")
+    if "act" in row or "may_act" in row:
+        raise IdentityDenied("delegated_or_impersonated_profile_unsupported")
     if (row.get("iss") != expected.issuer or not opaque(row.get("sub"))
             or (expected.subject is not None and row["sub"] != expected.subject)
             or row.get("client_id") != expected.client_id

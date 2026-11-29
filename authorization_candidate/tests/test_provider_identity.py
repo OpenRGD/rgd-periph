@@ -65,3 +65,8 @@ class ProviderProjection(unittest.TestCase):
     def test_legacy_session_claim_must_not_conflict(self):
         with self.assertRaises(IdentityDenied):
             self.project(dict(claims(), session_state="different"))
+
+    def test_impersonation_or_token_exchange_claim_is_not_direct_identity(self):
+        for field in ("act", "may_act"):
+            with self.assertRaises(IdentityDenied):
+                self.project(dict(claims(), **{field: {"sub": "other"}}))

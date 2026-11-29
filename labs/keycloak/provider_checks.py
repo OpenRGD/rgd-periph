@@ -253,10 +253,9 @@ def run_checks(origin, realm, scope, callback, private, pwd, seed, subject):
     human_tokens = success(human, token, fields)
     require(type(human_tokens.get("access_token")) is str and bool(human_tokens.get("id_token")),
             "07 actual human authorization-code token issuance")
-    require(denied(human, token, fields), "08 authorization-code replay denied")
     work_tokens = success(workload, token, work_fields)
     require(type(work_tokens.get("access_token")) is str and "refresh_token" not in work_tokens,
-            "09 actual client-credentials token issuance without refresh")
+            "08 actual client-credentials token issuance without refresh")
 
     def inspect(access, client=reader, client_id="rgd-reader"):
         return success(client, introspect, {"client_id": client_id, "token": access,
@@ -298,10 +297,10 @@ def run_checks(origin, realm, scope, callback, private, pwd, seed, subject):
     wv = project(wr, wp, "rgd-workload")
     require(hv.subject == subject and hv.session is not None and hv.actor_kind == "human"
             and not hv.grants_authority and not hv.actuation_enabled,
-            "10 actual human authenticated introspection / certificate-bound identity")
+            "09 actual human authenticated introspection / certificate-bound identity")
     require(wv.subject != hv.subject and wv.actor_kind == "workload"
             and not wv.grants_authority and not wv.actuation_enabled,
-            "11 actual workload introspection / separate certificate-bound subject")
+            "10 actual workload introspection / separate certificate-bound subject")
     for row, expectation, name in ((hr, hp, "rgd-workload"), (wr, wp, "rgd-human"),
                                    (hr, replace(hp, client_id="rgd-workload"), "rgd-human"),
                                    (wr, replace(wp, issuer=issuer+"-foreign"), "rgd-workload"),
@@ -311,14 +310,14 @@ def run_checks(origin, realm, scope, callback, private, pwd, seed, subject):
         except IdentityDenied:
             continue
         raise CheckFailure("substitution_accepted")
-    require(True, "12 local certificate / issuer / client / audience substitution denied")
+    require(True, "11 local certificate / issuer / client / audience substitution denied")
     require(denied(wrong, introspect, {"client_id": "rgd-reader", "token": human_access}),
-            "13 wrong introspection client certificate denied")
+            "12 wrong introspection client certificate denied")
     status, foreign = decode(call(other, introspect, {"client_id": "rgd-other-reader", "token": human_access}))
     require(status in (400, 401, 403) or (status == 200 and foreign.get("active") is False),
-            "14 independently authenticated foreign audience reader denied")
+            "13 independently authenticated foreign audience reader denied")
     unknown = inspect(secrets.token_urlsafe(32))
-    require(unknown.get("active") is False, "15 unknown access token inactive")
+    require(unknown.get("active") is False, "14 unknown access token inactive")
     status, id_result = decode(call(reader, introspect, {"client_id": "rgd-reader",
                     "token": human_tokens["id_token"], "token_type_hint": "access_token"}))
     if status == 200:
@@ -330,7 +329,18 @@ def run_checks(origin, realm, scope, callback, private, pwd, seed, subject):
             raise CheckFailure("id_token_accepted_as_access_token")
     else:
         exact(status in (400, 401, 403), "unexpected_id_token_response")
-    require(True, "16 ID token not accepted as access identity")
+    require(True, "15 ID token not accepted as access identity")
+    # Keycloak invalidates the authenticated client session on code reuse.
+    # Keep this test after positive introspection and before separate revocation.
+    require(denied(human, token, fields) and inspect(human_access).get("active") is False,
+            "16 authorization-code replay denied and associated access becomes inactive")
+    # Use a fresh independent login and token for RFC7009, rather than testing
+    # revocation of an already invalidated session.
+    code, verifier, counter = auth_code(private, origin, auth, callback, scope, pwd, seed,
+                                        after_counter=counter)
+    human_tokens = success(human, token, token_fields(code, verifier, callback))
+    human_access = human_tokens["access_token"]
+    project(inspect(human_access), hp, "rgd-human")
     # Revocation endpoint is exercised, not treated as proof of a complete
     # push/replay protocol or a revoked RGD grant. Report actual observation.
     refresh = human_tokens.get("refresh_token")
