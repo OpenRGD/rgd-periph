@@ -22,9 +22,9 @@ on:
 permissions:
   contents: read
 jobs:
-  candidate-wheel-discovery:
+  python310-source-lab:
     runs-on: ubuntu-22.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,16 +32,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - name: Discover exact wheel bytes without installation or execution
+      - name: Isolated exact wheel install and interpreter report
         run: |
           python --version
-          python -c 'import ssl; print(ssl.OPENSSL_VERSION)'
-          sed -n 's/ --hash=sha256:.*$//p' requirements-host.lock.txt > "$RUNNER_TEMP/versions.txt"
-          # rpds-py 2026.9.1 has no cp310 wheel (discovery 46221727643).
-          # Separate lab-only candidate; no modification of the 3.12 lock.
-          sed -i 's/^rpds-py==2026\.9\.1$/rpds-py==0.30.0/' "$RUNNER_TEMP/versions.txt"
-          test "$(wc -l < "$RUNNER_TEMP/versions.txt")" = 8
-          grep -Fx "rpds-py==0.30.0" "$RUNNER_TEMP/versions.txt"
-          python -m pip download --only-binary=:all: --no-deps -r "$RUNNER_TEMP/versions.txt" --dest "$RUNNER_TEMP/wheels"
-          (cd "$RUNNER_TEMP/wheels" && sha256sum *.whl | sort -k2)
-          echo "Discovery only; no Python 3.10 acceptance or runtime package change."
+          python -c 'import ssl; print(ssl.OPENSSL_VERSION); assert ssl.HAS_TLSv1_3'
+          python -m venv "$RUNNER_TEMP/periph-lab"
+          PY="$RUNNER_TEMP/periph-lab/bin/python"
+          "$PY" -m pip install --require-hashes --only-binary=:all: --no-deps -r requirements-host.py310-linux-x86_64.lock.txt
+          "$PY" -m pip check
+      - name: Source-only authorization and real TLS socketpair lab
+        run: |
+          PY="$RUNNER_TEMP/periph-lab/bin/python"
+          "$PY" -m unittest discover -s authorization_candidate/tests -p 'test_*.py' -v
+          "$PY" -O -m unittest discover -s authorization_candidate/tests -p 'test_*.py' -v
+      - name: Mock-only host, recovery and shared wire/policy tests
+        run: |
+          PY="$RUNNER_TEMP/periph-lab/bin/python"
+          "$PY" -m unittest discover -s services/peripheral-manager/tests -p 'test_*.py' -v
+          "$PY" -m unittest discover -s conformance/tests -p 'test_*.py' -v
