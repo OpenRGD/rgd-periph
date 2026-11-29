@@ -1,4 +1,4 @@
-name: PERIPH 0.3A/B/C.2 authorization and durable audit lab
+name: PERIPH 0.3A/B/C.3 fenced authorization lab
 on:
   push:
     paths:
@@ -9,6 +9,7 @@ on:
       - 'docs/AUTHENTICATED-TRANSPORT.md'
       - 'docs/RESTRICTED-BROKER.md'
       - 'docs/DURABLE-AUTHORIZATION-AUDIT.md'
+      - 'docs/REVOCATION-AND-ATOMIC-ENFORCEMENT.md'
       - 'services/peripheral-manager/**'
       - '.github/workflows/authorization-candidate.yml'
   pull_request:
@@ -20,6 +21,7 @@ on:
       - 'docs/AUTHENTICATED-TRANSPORT.md'
       - 'docs/RESTRICTED-BROKER.md'
       - 'docs/DURABLE-AUTHORIZATION-AUDIT.md'
+      - 'docs/REVOCATION-AND-ATOMIC-ENFORCEMENT.md'
       - 'services/peripheral-manager/**'
       - '.github/workflows/authorization-candidate.yml'
   workflow_dispatch:
