@@ -1,0 +1,43 @@
+name: PERIPH Python 3.10 compatibility lab
+on:
+  push:
+    paths:
+      - '.github/workflows/python310-lab.yml'
+      - 'requirements-host.lock.txt'
+      - 'requirements-host.py310-linux-x86_64.lock.txt'
+      - 'authorization_candidate/**'
+      - 'services/peripheral-manager/**'
+      - 'conformance/**'
+      - 'contracts/**'
+  pull_request:
+    paths:
+      - '.github/workflows/python310-lab.yml'
+      - 'requirements-host.lock.txt'
+      - 'requirements-host.py310-linux-x86_64.lock.txt'
+      - 'authorization_candidate/**'
+      - 'services/peripheral-manager/**'
+      - 'conformance/**'
+      - 'contracts/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate-wheel-discovery:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Discover exact wheel bytes without installation or execution
+        run: |
+          python --version
+          python -c 'import ssl; print(ssl.OPENSSL_VERSION)'
+          sed -n 's/ --hash=sha256:.*$//p' requirements-host.lock.txt > "$RUNNER_TEMP/versions.txt"
+          test "$(wc -l < "$RUNNER_TEMP/versions.txt")" = 8
+          python -m pip download --only-binary=:all: --no-deps -r "$RUNNER_TEMP/versions.txt" --dest "$RUNNER_TEMP/wheels"
+          (cd "$RUNNER_TEMP/wheels" && sha256sum *.whl | sort -k2)
+          echo "Discovery only; no Python 3.10 acceptance or runtime package change."
