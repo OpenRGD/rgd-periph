@@ -1,0 +1,37 @@
+name: PERIPH C.4B.2B actual Keycloak provider lab
+on:
+  push:
+    paths:
+      - 'labs/keycloak/**'
+      - 'authorization_candidate/provider_identity.py'
+      - 'authorization_candidate/tests/test_provider_identity.py'
+      - '.github/workflows/keycloak-provider-lab.yml'
+  pull_request:
+    paths:
+      - 'labs/keycloak/**'
+      - 'authorization_candidate/provider_identity.py'
+      - 'authorization_candidate/tests/test_provider_identity.py'
+      - '.github/workflows/keycloak-provider-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-provider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run real isolated provider conformance
+        env:
+          RGD_IDENTITY_LAB: DISPOSABLE_DEVELOPMENT_ONLY
+          PYTHONPATH: .
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r requirements-host.lock.txt
+          python -m pip check
+          python -m py_compile labs/keycloak/run_lab.py labs/keycloak/provider_checks.py
+          python labs/keycloak/run_lab.py
