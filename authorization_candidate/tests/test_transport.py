@@ -60,7 +60,7 @@ class TLSFixture:
                     "-addext", "basicConstraints=critical,CA:TRUE",
                     "-addext", "keyUsage=critical,keyCertSign,cRLSign")
 
-        def leaf(name, issuer, purpose):
+        def leaf(name, issuer, purpose, hostname="periph-lab.invalid"):
             openssl("req", "-new", "-newkey", "rsa:2048", "-nodes",
                     "-keyout", name + ".key", "-out", name + ".csr",
                     "-subj", "/CN=" + name)
@@ -68,7 +68,7 @@ class TLSFixture:
                          "keyUsage=critical,digitalSignature,keyEncipherment\n"
                          "extendedKeyUsage=" + purpose + "\n")
             if purpose == "serverAuth":
-                extension += "subjectAltName=DNS:periph-lab.invalid\n"
+                extension += "subjectAltName=DNS:" + hostname + "\n"
             (cls.root / (name + ".ext")).write_text(extension, encoding="ascii")
             openssl("x509", "-req", "-in", name + ".csr", "-CA", issuer + ".pem",
                     "-CAkey", issuer + ".key", "-CAcreateserial",
@@ -81,6 +81,8 @@ class TLSFixture:
         leaf("client", "lab-ca", "clientAuth")
         leaf("unapproved", "lab-ca", "clientAuth")
         leaf("untrusted", "other-ca", "clientAuth")
+        leaf("authority-server", "lab-ca", "serverAuth", "authority-lab.invalid")
+        leaf("authority-reader", "lab-ca", "clientAuth")
         for path in cls.root.glob("*.key"):
             path.chmod(0o600)
 

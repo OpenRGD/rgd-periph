@@ -1,4 +1,4 @@
-name: PERIPH 0.3A/B/C.4A durable revocation lab
+name: PERIPH 0.3A–C.4B external authority lab
 on:
   push:
     paths:
@@ -11,6 +11,8 @@ on:
       - 'docs/DURABLE-AUTHORIZATION-AUDIT.md'
       - 'docs/REVOCATION-AND-ATOMIC-ENFORCEMENT.md'
       - 'docs/DURABLE-REVOCATION.md'
+      - 'docs/EXTERNAL-AUTHORITY.md'
+      - 'docs/COMMON-SECURITY-PROTOCOLS.md'
       - 'services/peripheral-manager/**'
       - '.github/workflows/authorization-candidate.yml'
   pull_request:
@@ -24,6 +26,8 @@ on:
       - 'docs/DURABLE-AUTHORIZATION-AUDIT.md'
       - 'docs/REVOCATION-AND-ATOMIC-ENFORCEMENT.md'
       - 'docs/DURABLE-REVOCATION.md'
+      - 'docs/EXTERNAL-AUTHORITY.md'
+      - 'docs/COMMON-SECURITY-PROTOCOLS.md'
       - 'services/peripheral-manager/**'
       - '.github/workflows/authorization-candidate.yml'
   workflow_dispatch:
