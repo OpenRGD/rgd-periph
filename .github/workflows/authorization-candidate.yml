@@ -1,16 +1,20 @@
-name: PERIPH 0.3A offline authorization candidate
+name: PERIPH 0.3A/B authorization and transport lab
 on:
   push:
     paths:
       - 'authorization_candidate/**'
       - 'contracts/authorization/**'
+      - 'contracts/transport/**'
       - 'docs/OPERATOR-AUTHORIZATION.md'
+      - 'docs/AUTHENTICATED-TRANSPORT.md'
       - '.github/workflows/authorization-candidate.yml'
   pull_request:
     paths:
       - 'authorization_candidate/**'
       - 'contracts/authorization/**'
+      - 'contracts/transport/**'
       - 'docs/OPERATOR-AUTHORIZATION.md'
+      - 'docs/AUTHENTICATED-TRANSPORT.md'
       - '.github/workflows/authorization-candidate.yml'
   workflow_dispatch:
 permissions:
@@ -29,6 +33,7 @@ jobs:
       - run: |
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r requirements-host.lock.txt
           python -m pip check
+      - run: openssl version
       - run: python -m unittest discover -s authorization_candidate/tests -p 'test_*.py' -v
       - run: python -O -m unittest discover -s authorization_candidate/tests -p 'test_*.py' -v
       - name: Ensure runtime wheel allowlist excludes candidate authorization
