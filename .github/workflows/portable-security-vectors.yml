@@ -1,0 +1,56 @@
+name: PERIPH C.4B.2E.3B portable leaf design vectors
+on:
+  pull_request:
+    paths:
+      - 'docs/PORTABLE-SECURITY-INTERFACE-DESIGN.md'
+      - 'docs/portable-leaf-vectors-2026-12-01.json'
+      - 'labs/portable_security/**'
+      - '.github/workflows/portable-security-vectors.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 03dddbae66e85a1b9745a0b23e564dbb7b1c4b4a
+          path: .upstream/core
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-module-manager
+          ref: acd89eb774e0223ce82df487902918bf9f06294b
+          path: .upstream/manager
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact additive review scope
+        run: |
+          git diff --check c6080c99a9c518b3372af966e91f17078bf49c5b HEAD
+          python - <<'PY'
+          import subprocess
+          expected={"A\t"+p for p in ("docs/PORTABLE-SECURITY-INTERFACE-DESIGN.md", "docs/portable-leaf-vectors-2026-12-01.json", "labs/portable_security/oracle.py", "labs/portable_security/verify.py", "labs/portable_security/test_vectors.py", ".github/workflows/portable-security-vectors.yml")}
+          actual=set(subprocess.check_output(["git","diff","--name-status","c6080c99a9c518b3372af966e91f17078bf49c5b","HEAD"],text=True).splitlines())
+          if actual!=expected:
+              raise SystemExit("UNEXPECTED_E3B_DELTA")
+          PY
+      - name: Verify static sources and trace vectors (no real I/O)
+        run: |
+          python labs/portable_security/verify.py
+          python -O labs/portable_security/verify.py
+          python -m unittest discover -s labs/portable_security -p test_vectors.py -v
+          python -O -m unittest discover -s labs/portable_security -p test_vectors.py -v
