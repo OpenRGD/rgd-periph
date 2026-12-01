@@ -1,0 +1,1079 @@
+{
+  "format": "periph-reusable-interface-inventory-v1",
+  "date": "2026-12-01",
+  "maturity": "candidate",
+  "parent": "fbc8b2f70b006e9a75f0742b6a64c6e49dc43e2c",
+  "previous_inventory_blob": "75313b264fbdf66ede3c7539215aad933eb31be2",
+  "normative": false,
+  "accepted": false,
+  "joint_signoff": false,
+  "extraction_approved": false,
+  "operational_authority": false,
+  "actuation_enabled": false,
+  "checkouts": {
+    "periph": {
+      "repository": "OpenRGD/rgd-periph",
+      "head": "fbc8b2f70b006e9a75f0742b6a64c6e49dc43e2c"
+    },
+    "core": {
+      "repository": "OpenRGD/openrgd",
+      "head": "93dadad3d2afae86655cadee02821748608a7737"
+    },
+    "ri": {
+      "repository": "OpenRGD/rgd-reality-ingress",
+      "head": "3430f4c8267fb0879c4f69692479325d869b3741"
+    },
+    "cog": {
+      "repository": "OpenRGD/rgd-cognition",
+      "head": "3e745b3c66698d55f0de0914ad6dfe314e90e4b3"
+    },
+    "manager": {
+      "repository": "OpenRGD/rgd-module-manager",
+      "head": "acd89eb774e0223ce82df487902918bf9f06294b"
+    },
+    "ext": {
+      "repository": "OpenRGD/openrgd",
+      "head": "9c313230fd16ab660f5d191d2379494cd1f706fc"
+    },
+    "cal": {
+      "repository": "OpenRGD/rgd-calibration",
+      "head": "f06b15b26af4b139bdc586caa504b55dae5b2ab7"
+    },
+    "evol": {
+      "repository": "OpenRGD/openrgd",
+      "head": "74256e7b4e675f437d79a011a5ea04fd441aec01"
+    },
+    "chronograf": {
+      "repository": "RobotChronograf/chronograf",
+      "head": "80dc9cc3dd0cf16a94a0c6b08ce4c8c5a37ae6b5"
+    },
+    "console": {
+      "repository": "OpenRGD/rgd-console",
+      "head": "b331dd32415eeda0d107676920a6dea91170cc4f"
+    }
+  },
+  "sources": [
+    {
+      "id": "P-TRANSPORT",
+      "checkout": "periph",
+      "path": "authorization_candidate/transport.py",
+      "blob": "c2d3de30b253bdf2387bdbb0a07555720f27a555",
+      "kind": "PYTHON",
+      "symbols": [
+        "remaining",
+        "read_frame",
+        "send_frame",
+        "server_context",
+        "client_context",
+        "handshake",
+        "peer_pin",
+        "IdentityResolver.resolve"
+      ],
+      "imports": [
+        "ssl",
+        "time",
+        ".evaluate",
+        "jsonschema"
+      ],
+      "level": "SOURCE_LAB"
+    },
+    {
+      "id": "P-FENCE",
+      "checkout": "periph",
+      "path": "authorization_candidate/atomic_boundary.py",
+      "blob": "273ba2ccb28fae46cb7075b866c3f7831fb63989",
+      "kind": "PYTHON",
+      "symbols": [
+        "LocalFence.guard",
+        "LocalFence.revoke",
+        "LocalFence.allowed",
+        "FencedStatusProfile.serve_connected",
+        "LiveResolver.refresh"
+      ],
+      "imports": [
+        ".transport",
+        ".restricted_broker",
+        ".durable_audit",
+        ".evaluate"
+      ],
+      "level": "SOURCE_LAB"
+    },
+    {
+      "id": "P-AUDIT",
+      "checkout": "periph",
+      "path": "authorization_candidate/durable_audit.py",
+      "blob": "91b959b9709b59b58d6d0b3bf88c6c6a65d7aada",
+      "kind": "PYTHON",
+      "symbols": [
+        "canonical",
+        "digest",
+        "DurableAuditLedger.initialize",
+        "DurableAuditLedger.append",
+        "DurableAuditLedger.inspect"
+      ],
+      "imports": [
+        "sqlite3",
+        "fcntl",
+        ".audit_contract",
+        ".transport"
+      ],
+      "level": "SOURCE_LAB"
+    },
+    {
+      "id": "P-DELIVERY",
+      "checkout": "periph",
+      "path": "authorization_candidate/revocation_delivery.py",
+      "blob": "6ed17fa491674b35f562cb0d7a0108f2c9643f4b",
+      "kind": "PYTHON",
+      "symbols": [
+        "_read_exact",
+        "receive",
+        "send",
+        "checked",
+        "FeedStore.append_denial",
+        "FeedStore.offer",
+        "FeedStore.acknowledge",
+        "DeliveryReader.reconcile"
+      ],
+      "imports": [
+        ".durable_revocation",
+        ".transport",
+        ".durable_audit",
+        "struct",
+        "jsonschema"
+      ],
+      "level": "SOURCE_LAB"
+    },
+    {
+      "id": "P-STORE",
+      "checkout": "periph",
+      "path": "authorization_candidate/durable_revocation.py",
+      "blob": "71cebe377e4f959dae1b7d0edf032b3c9cbe9669",
+      "kind": "PYTHON",
+      "symbols": [
+        "atomic",
+        "CheckpointReader.current",
+        "RevocationStore.snapshot",
+        "RevocationStore.commit",
+        "DurableFence.reconcile",
+        "DurableFence.allowed"
+      ],
+      "imports": [
+        ".atomic_boundary",
+        ".transport",
+        ".durable_audit",
+        "fcntl"
+      ],
+      "level": "SOURCE_LAB"
+    },
+    {
+      "id": "P-EXTERNAL",
+      "checkout": "periph",
+      "path": "authorization_candidate/external_authority.py",
+      "blob": "c9ceed97bcb3c6d6802633cd316a62029653e43f",
+      "kind": "PYTHON",
+      "symbols": [
+        "certificate_thumbprint",
+        "AuthorityHTTP.post",
+        "ExternalAuthority.current",
+        "ExternalAuthority.resolve",
+        "ExternalAuthority.refresh"
+      ],
+      "imports": [
+        "http.client",
+        ".transport",
+        ".durable_revocation",
+        ".durable_audit",
+        ".evaluate"
+      ],
+      "level": "SOURCE_LAB"
+    },
+    {
+      "id": "P-IDENTITY",
+      "checkout": "periph",
+      "path": "authorization_candidate/provider_identity.py",
+      "blob": "14246e84dd40e1fc6e32f6cdfe1ece29e0bd3127",
+      "kind": "PYTHON",
+      "symbols": [
+        "ExpectedIdentity",
+        "AuthenticatedIdentity",
+        "project_current"
+      ],
+      "imports": [
+        "hmac",
+        ".external_authority",
+        ".evaluate"
+      ],
+      "level": "SOURCE_LAB"
+    },
+    {
+      "id": "P-BROKER",
+      "checkout": "periph",
+      "path": "services/peripheral-manager/host_broker.py",
+      "blob": "1f50197c5b9855e587430c21f1120d521fc2927c",
+      "kind": "PYTHON",
+      "symbols": [
+        "strict_json",
+        "remaining",
+        "read_frame",
+        "send_frame",
+        "peer_allowed",
+        "Broker.process",
+        "serve"
+      ],
+      "imports": [
+        "socket",
+        "struct",
+        "subprocess",
+        "os"
+      ],
+      "level": "EXISTING_OWNER_CODE"
+    },
+    {
+      "id": "C-HIERARCHY",
+      "checkout": "core",
+      "path": "contracts/identity/trust-hierarchy/v0.1.0/hierarchy_review.py",
+      "blob": "a5ede66c49f5d3a652a738ba5fe1f0638c18e1b2",
+      "kind": "PYTHON",
+      "symbols": [
+        "distinct_keys",
+        "signed_record",
+        "review"
+      ],
+      "imports": [
+        "securesystemslib.dsse",
+        "securesystemslib.signer",
+        "trust_review",
+        "jsonschema"
+      ],
+      "level": "OFFLINE_CANDIDATE"
+    },
+    {
+      "id": "C-STORE",
+      "checkout": "core",
+      "path": "contracts/identity/durable-trust-state/v0.1.0/durable_trust.py",
+      "blob": "e752aca84199cf2f9dfeb2f6ca39269d3246cc6e",
+      "kind": "PYTHON",
+      "symbols": [
+        "_atomic",
+        "_lane",
+        "_checkpoint",
+        "DurableTrustStore.initialize",
+        "DurableTrustStore.open",
+        "DurableTrustStore.reconcile"
+      ],
+      "imports": [
+        "fcntl",
+        "os",
+        "hierarchy_review",
+        "jsonschema"
+      ],
+      "level": "OFFLINE_CANDIDATE"
+    },
+    {
+      "id": "C-CURRENT",
+      "checkout": "core",
+      "path": "contracts/identity/current-witness-statements/v0.1.0/current_witness.py",
+      "blob": "94576868aaaf3a51380d3f807966526528e2c077",
+      "kind": "PYTHON",
+      "symbols": [
+        "signed_statement",
+        "ReviewExchange.requests",
+        "ReviewExchange.cancel",
+        "ReviewExchange.review"
+      ],
+      "imports": [
+        "durable_trust",
+        "secrets",
+        "threading",
+        "securesystemslib.dsse"
+      ],
+      "level": "OFFLINE_CANDIDATE"
+    },
+    {
+      "id": "C-REGISTRATION",
+      "checkout": "core",
+      "path": "contracts/identity/witness-registration/v0.1.0/witness_registration.py",
+      "blob": "92573a2ddfc9003272fbe1ca5b4dfbff6feafc1a",
+      "kind": "PYTHON",
+      "symbols": [
+        "signed",
+        "RegistrationBook.register",
+        "RegistrationBook.review_query"
+      ],
+      "imports": [
+        "current_witness",
+        "threading",
+        "securesystemslib.dsse",
+        "jsonschema"
+      ],
+      "level": "OFFLINE_CANDIDATE"
+    },
+    {
+      "id": "R-PAIR",
+      "checkout": "ri",
+      "path": "src/reality_ingress/live_pairing.py",
+      "blob": "8757406568f4b6e1b99d9f4a1e850f712585eae0",
+      "kind": "PYTHON",
+      "symbols": [
+        "PairScope",
+        "SourceOffer",
+        "ReceiverAcceptance",
+        "review_pair",
+        "OrderedPairReview.review"
+      ],
+      "imports": [],
+      "level": "SYNTHETIC_OWNER_LAB"
+    },
+    {
+      "id": "R-DELIVERY",
+      "checkout": "ri",
+      "path": "src/reality_ingress/live_delivery.py",
+      "blob": "53ee884c45dfb1380613768e0ec8efaaf5722b8c",
+      "kind": "PYTHON",
+      "symbols": [
+        "BoundedDeliveryLab.offer",
+        "BoundedDeliveryLab.advance",
+        "BoundedDeliveryLab.close",
+        "ConsumerEndpoint.take",
+        "TakeResult"
+      ],
+      "imports": [
+        ".live_pairing",
+        "collections",
+        "threading"
+      ],
+      "level": "SYNTHETIC_OWNER_LAB"
+    },
+    {
+      "id": "R-ACCESS",
+      "checkout": "ri",
+      "path": "src/reality_ingress/evidence_access.py",
+      "blob": "42cf218b38b49083e2201e10fa2f33bba94ed6df",
+      "kind": "PYTHON",
+      "symbols": [
+        "LocalEvidenceReader.register_evidence",
+        "LocalEvidenceReader.grant",
+        "LocalEvidenceReader.read",
+        "LocalEvidenceReader.revoke",
+        "LocalEvidenceReader.withhold"
+      ],
+      "imports": [
+        ".bounded_intake",
+        ".session_binding",
+        ".consumer_ref",
+        "threading"
+      ],
+      "level": "STORED_OWNER_LAB"
+    },
+    {
+      "id": "G-SESSION",
+      "checkout": "cog",
+      "path": "src/rgd_cognition/attention_session_lab.py",
+      "blob": "dd214bc0319c31f73ca1973f99afffa454300c90",
+      "kind": "PYTHON",
+      "symbols": [
+        "FixtureLease",
+        "AttentionSessionLab.heartbeat",
+        "AttentionSessionLab.consume_fixture",
+        "AttentionSessionLab.start_work",
+        "AttentionSessionLab.finish_fixture",
+        "AttentionSessionLab.close"
+      ],
+      "imports": [
+        ".core_b_adapter",
+        ".core_b_c1",
+        ".rgd_context",
+        "threading"
+      ],
+      "level": "SYNTHETIC_OWNER_LAB"
+    },
+    {
+      "id": "G-WORK",
+      "checkout": "cog",
+      "path": "src/rgd_cognition/core_b_adapter.py",
+      "blob": "7044a8144f335786a5bfdb61fdabaaea78324442",
+      "kind": "PYTHON",
+      "symbols": [
+        "KernelSession.submit",
+        "KernelSession.ticket",
+        "KernelSession.finish",
+        "KernelSession.close",
+        "KernelSession.inspect"
+      ],
+      "imports": [
+        "jsonschema",
+        "referencing",
+        "threading"
+      ],
+      "level": "EXISTING_OWNER_CODE"
+    },
+    {
+      "id": "M-TRANSPORT",
+      "checkout": "manager",
+      "path": "src/rgd_module_manager/transport.py",
+      "blob": "015627147568d5be4283cb70302366c8971cade6",
+      "kind": "PYTHON",
+      "symbols": [
+        "peer_uid",
+        "deadline",
+        "remaining",
+        "exact",
+        "receive",
+        "send",
+        "call",
+        "UnixServer.serve_one"
+      ],
+      "imports": [
+        "socket",
+        "struct",
+        "service_contract",
+        "os"
+      ],
+      "level": "READ_ONLY_OWNER_LAB"
+    },
+    {
+      "id": "M-SERVICE",
+      "checkout": "manager",
+      "path": "src/rgd_module_manager/service.py",
+      "blob": "a52684f5944e9d4b133bd9479ab32d8a3bfa5882",
+      "kind": "PYTHON",
+      "symbols": [
+        "ManagerService.handle",
+        "ManagerService._dispatch"
+      ],
+      "imports": [
+        "service_contract",
+        ".installation",
+        ".jobs",
+        ".lifecycle"
+      ],
+      "level": "READ_ONLY_OWNER_LAB"
+    },
+    {
+      "id": "EXT-ABI",
+      "checkout": "ext",
+      "path": "contracts/manager-service/v0.1.0/service_contract.py",
+      "blob": "e0e68fe7e6d5862e2f850cd921e077821518c2fc",
+      "kind": "PYTHON",
+      "symbols": [
+        "decode",
+        "request",
+        "response",
+        "validate_response"
+      ],
+      "imports": [
+        "proposal",
+        "planning_contract",
+        "jsonschema"
+      ],
+      "level": "OFFLINE_CANDIDATE"
+    },
+    {
+      "id": "CAL-APPROVAL",
+      "checkout": "cal",
+      "path": "tools/approval/acceptance.py",
+      "blob": "4a4be282858e29b6d349cfebd7e6f5143d7f0803",
+      "kind": "PYTHON",
+      "symbols": [
+        "AcceptanceExpectation",
+        "AcceptanceReviewer.review"
+      ],
+      "imports": [
+        "review",
+        "importlib",
+        "subprocess"
+      ],
+      "level": "OFFLINE_CANDIDATE"
+    },
+    {
+      "id": "EVOL-QUERY",
+      "checkout": "evol",
+      "path": "contracts/evolution/v0.2.0/bitemporal_queries.py",
+      "blob": "5b49763cf7fde74acb63fc42036c5e07210fe846",
+      "kind": "PYTHON",
+      "symbols": [
+        "cutoff_claim",
+        "hold_scope",
+        "BitemporalKnowledgeQueries.query"
+      ],
+      "imports": [
+        "evidence_review",
+        "foundation_resolver",
+        "identity_continuity",
+        "timeline_projection"
+      ],
+      "level": "OFFLINE_CANDIDATE"
+    },
+    {
+      "id": "CHR-SYNC",
+      "checkout": "chronograf",
+      "path": "src/robotchronograf/sync.py",
+      "blob": "959d2721b499e8c2a2667b10c2b39507bf96d122",
+      "kind": "PYTHON",
+      "symbols": [
+        "sha256_file",
+        "sync_chronograf"
+      ],
+      "imports": [
+        "hashlib",
+        "datetime",
+        ".utils"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "P-WHEEL",
+      "checkout": "periph",
+      "path": "packaging/pyproject.toml",
+      "blob": "1922d27725cdc4f9a5f23d7e47ac9bfa03d73a10",
+      "kind": "TEXT",
+      "markers": [
+        "requires-python = \">=3.12,<3.13\"",
+        "\"jsonschema==4.23.0\"",
+        "packages = [\"rgd_periph_host\"]"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "P-LOCK",
+      "checkout": "periph",
+      "path": "requirements-host.lock.txt",
+      "blob": "e9ae4582542aa07327691ab5c4352589377c0c5b",
+      "kind": "TEXT",
+      "markers": [
+        "jsonschema==4.23.0",
+        "--hash=sha256:"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "P-CP310",
+      "checkout": "periph",
+      "path": "requirements-host.py310-linux-x86_64.lock.txt",
+      "blob": "b1647a07730085b744fc2fc127ce1e7a68a54d0f",
+      "kind": "TEXT",
+      "markers": [
+        "Lab source tests only",
+        "rpds-py==0.30.0"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "G-PACKAGE",
+      "checkout": "cog",
+      "path": "pyproject.toml",
+      "blob": "306cad72d81caa7e677b04cae2d8aa5dcacc7d9a",
+      "kind": "TEXT",
+      "markers": [
+        "requires-python = \">=3.10\"",
+        "\"jsonschema==4.26.0\""
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "G-LOCK",
+      "checkout": "cog",
+      "path": "requirements-ci.txt",
+      "blob": "446be4aca262f8ce64c487eddb4829363f78c572",
+      "kind": "TEXT",
+      "markers": [
+        "jsonschema==4.26.0",
+        "not a hash-locked"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "R-PACKAGE",
+      "checkout": "ri",
+      "path": "pyproject.toml",
+      "blob": "1452bd061c028f76e9f6382a06bd02b55f798f75",
+      "kind": "TEXT",
+      "markers": [
+        "requires-python = \">=3.10\"",
+        "dependencies = []"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "M-PACKAGE",
+      "checkout": "manager",
+      "path": "pyproject.toml",
+      "blob": "4fc3ac0d6cb71d22f90d8e073c7c44704aed8f88",
+      "kind": "TEXT",
+      "markers": [
+        "\"tuf==7.0.1\"",
+        "\"securesystemslib[crypto]==1.6.0\"",
+        "dependencies = []"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "C-REG-STATUS",
+      "checkout": "core",
+      "path": "contracts/identity/witness-registration/v0.1.0/STATUS.json",
+      "blob": "c583eef41226740b44bd8dcdf325e8ed7592dad1",
+      "kind": "TEXT",
+      "markers": [
+        "\"runtime_implemented\": false",
+        "\"disclosure_authorized\": false",
+        "\"grants_authority\": false"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "CONSOLE-IMU",
+      "checkout": "console",
+      "path": "services/api/src/imu.rs",
+      "blob": "667875c7e5e9596fba8220030d8f0096052dbbab",
+      "kind": "TEXT",
+      "markers": [
+        "pub struct ImuUpload",
+        "pub struct ImuObservation"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "CONSOLE-ROUTE",
+      "checkout": "console",
+      "path": "services/api/src/routes.rs",
+      "blob": "4da0ec3f13497406ffafa519ae09cb61e107ea1f",
+      "kind": "TEXT",
+      "markers": [
+        "async fn imu_ingest",
+        "let observation = imu::observe(input);",
+        "drop(latest);"
+      ],
+      "level": "SOURCE_REVIEW_ONLY"
+    },
+    {
+      "id": "CHR-KERNEL",
+      "checkout": "chronograf",
+      "path": "spec/chronograf/layers/time_kernel.rcg",
+      "blob": "a705f03464d1588bfb277b3b28727a46c120195c",
+      "kind": "TEXT",
+      "markers": [],
+      "level": "SOURCE_REVIEW_ONLY"
+    }
+  ],
+  "observed_edges": [
+    {
+      "consumer": "P-DELIVERY",
+      "provider": "P-STORE",
+      "import_name": ".durable_revocation",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-DELIVERY",
+      "provider": "P-TRANSPORT",
+      "import_name": ".transport",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-DELIVERY",
+      "provider": "P-AUDIT",
+      "import_name": ".durable_audit",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-STORE",
+      "provider": "P-FENCE",
+      "import_name": ".atomic_boundary",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-STORE",
+      "provider": "P-TRANSPORT",
+      "import_name": ".transport",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-STORE",
+      "provider": "P-AUDIT",
+      "import_name": ".durable_audit",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-FENCE",
+      "provider": "P-AUDIT",
+      "import_name": ".durable_audit",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-FENCE",
+      "provider": "P-TRANSPORT",
+      "import_name": ".transport",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-AUDIT",
+      "provider": "P-TRANSPORT",
+      "import_name": ".transport",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-EXTERNAL",
+      "provider": "P-STORE",
+      "import_name": ".durable_revocation",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-EXTERNAL",
+      "provider": "P-TRANSPORT",
+      "import_name": ".transport",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-EXTERNAL",
+      "provider": "P-AUDIT",
+      "import_name": ".durable_audit",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "P-IDENTITY",
+      "provider": "P-EXTERNAL",
+      "import_name": ".external_authority",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "C-REGISTRATION",
+      "provider": "C-CURRENT",
+      "import_name": "current_witness",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "C-CURRENT",
+      "provider": "C-STORE",
+      "import_name": "durable_trust",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "C-STORE",
+      "provider": "C-HIERARCHY",
+      "import_name": "hierarchy_review",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "R-DELIVERY",
+      "provider": "R-PAIR",
+      "import_name": ".live_pairing",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "G-SESSION",
+      "provider": "G-WORK",
+      "import_name": ".core_b_adapter",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "M-TRANSPORT",
+      "provider": "EXT-ABI",
+      "import_name": "service_contract",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    },
+    {
+      "consumer": "M-SERVICE",
+      "provider": "EXT-ABI",
+      "import_name": "service_contract",
+      "kind": "OBSERVED_STATIC_IMPORT"
+    }
+  ],
+  "families": [
+    {
+      "id": "IF-01",
+      "name": "Cryptographic algorithms and libraries",
+      "classification": "STANDARD_REUSE",
+      "evidence": [
+        "P-TRANSPORT",
+        "P-IDENTITY",
+        "C-HIERARCHY",
+        "C-CURRENT",
+        "C-REGISTRATION",
+        "M-PACKAGE"
+      ],
+      "review": "Use standard OpenSSL TLS, hashlib/hmac, DSSE/Ed25519 through vetted existing libraries; never implement cryptography or merge key roles.",
+      "non_inference": "Trust anchor/issuer/status/response/registrar/holder/transport and artifact keys remain separately governed.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-02",
+      "name": "Exact byte commitments and parsing",
+      "classification": "PORTABLE_SEMANTICS",
+      "evidence": [
+        "P-AUDIT",
+        "P-DELIVERY",
+        "C-HIERARCHY",
+        "C-CURRENT",
+        "R-PAIR",
+        "EXT-ABI",
+        "G-WORK"
+      ],
+      "review": "Specify typed digest domain, exact raw-vs-canonical bytes, strict parser and integer limits per contract; use shared test vectors.",
+      "non_inference": "Do not canonicalize a signed envelope or source body again, widen numeric types, or equate hashes across domains.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-03",
+      "name": "Bounded byte I/O and deadline budget",
+      "classification": "LEAF_EXTRACTION_CANDIDATE",
+      "evidence": [
+        "P-TRANSPORT",
+        "P-DELIVERY",
+        "P-BROKER",
+        "M-TRANSPORT"
+      ],
+      "review": "Candidate exact-read/write budget and bounded frame-length guards; endpoint and EOF policy injected, no parser or authority dependency.",
+      "non_inference": "Distinct LF vs length-prefix and multi-frame vs half-close, transport TLS vs Unix, numeric bounds; no universal wire/automatic retry.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-04",
+      "name": "Peer proof and endpoint authentication",
+      "classification": "PROFILE_ONLY",
+      "evidence": [
+        "P-TRANSPORT",
+        "P-EXTERNAL",
+        "M-TRANSPORT",
+        "P-BROKER"
+      ],
+      "review": "Share invariant and negative cases; maintain TLS cert/pin and Unix peer UID profiles separately.",
+      "non_inference": "OS UID is not human/workload principal; connection is not grant; no automatic transport downgrade.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-05",
+      "name": "Current identity projection",
+      "classification": "PROFILE_ONLY",
+      "evidence": [
+        "P-IDENTITY",
+        "P-EXTERNAL",
+        "C-HIERARCHY",
+        "C-CURRENT",
+        "C-REGISTRATION"
+      ],
+      "review": "Core owns typed trust semantics; external adapters verify current issuer/holder/session context independently.",
+      "non_inference": "Auth provider projection imports PERIPH status-oriented adapter; no runtime import, automatic enrollment or common issuer.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-06",
+      "name": "Challenge, response and witness registration",
+      "classification": "OWNER_ONLY",
+      "evidence": [
+        "C-CURRENT",
+        "C-REGISTRATION",
+        "C-HIERARCHY"
+      ],
+      "review": "Core owns exact lane/role signatures, one-shot challenge and scoped registration. Reuse semantics and standards, not private reviewers.",
+      "non_inference": "Process-local book loses history on restart, exact scope match not requester authentication or durable witness.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-07",
+      "name": "Atomic private file replacement",
+      "classification": "LEAF_EXTRACTION_CANDIDATE",
+      "evidence": [
+        "P-STORE",
+        "C-STORE"
+      ],
+      "review": "Candidate byte-level replace with exclusive dirfd, fsync, atomic rename, fsync directory, explicit uncertain outcome; define threat model and crash matrix first.",
+      "non_inference": "PERIPH random staging + self-checksum; Core fixed stage and external pin/CAS recovery; do not share layout, state encode, recovery or floor.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-08",
+      "name": "Audit/retained state/deny feed",
+      "classification": "OWNER_ONLY",
+      "evidence": [
+        "P-AUDIT",
+        "P-STORE",
+        "P-DELIVERY",
+        "C-STORE",
+        "C-REGISTRATION"
+      ],
+      "review": "Commit-before-result/ACK and deny-only monotone semantics common; independent domain stores and exact scoped receipts.",
+      "non_inference": "SQLite event journal, cumulative deny feed, identity lane CAS and witness book not interchangeable. No universal database or auto-reset.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-09",
+      "name": "Local pre/post enforcement",
+      "classification": "PORTABLE_SEMANTICS",
+      "evidence": [
+        "P-FENCE",
+        "R-ACCESS",
+        "R-DELIVERY",
+        "G-SESSION",
+        "G-WORK"
+      ],
+      "review": "Specify failure/closure, current check, explicit epoch, budget and no late disclosure; shared scenario suite.",
+      "non_inference": "Different synchronization: local lock, trusted owner thread, stored read, delivery queue and Work lifecycle; no global lock or common generation.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-10",
+      "name": "RI pairing, storage and release",
+      "classification": "OWNER_ONLY",
+      "evidence": [
+        "R-PAIR",
+        "R-DELIVERY",
+        "R-ACCESS",
+        "CONSOLE-IMU",
+        "CONSOLE-ROUTE"
+      ],
+      "review": "RI owns opaque take and exact pair/age/accounting; IMU/Console own accepted capture/normalization.",
+      "non_inference": "B.2B complete pairs only; B.2C independent lease and B.2D pending/in-flight/fence still HOLD. No duplicate port or reference-as-token.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-11",
+      "name": "Cognition Work lifecycle",
+      "classification": "OWNER_ONLY",
+      "evidence": [
+        "G-SESSION",
+        "G-WORK",
+        "R-DELIVERY"
+      ],
+      "review": "Existing KernelSession and AttentionSessionLab own admission, tickets, resource closure; share conformance scenarios not Work engine.",
+      "non_inference": "No RI sample implies Work or permission; no automatic cancellation, late release, resurrected ticket or clock renewal.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-12",
+      "name": "Publication, install and physical lifecycle",
+      "classification": "OWNER_ONLY",
+      "evidence": [
+        "M-SERVICE",
+        "M-TRANSPORT",
+        "EXT-ABI",
+        "P-BROKER",
+        "P-WHEEL"
+      ],
+      "review": "EXT owns ABI/provenance semantics, Manager read-only install state, PERIPH sole approved acquisition lifecycle.",
+      "non_inference": "No second supervisor, new broker, physical command or implied install/activation from socket or artifact.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-13",
+      "name": "Approval and historical disclosure",
+      "classification": "OWNER_ONLY",
+      "evidence": [
+        "CAL-APPROVAL",
+        "EVOL-QUERY",
+        "C-CURRENT",
+        "R-ACCESS"
+      ],
+      "review": "CAL approval and EVOL/History access/cutoff remain independent; common evidence review and protective HOLD semantics.",
+      "non_inference": "Signed recommendation, old identity or matching digest not current approval, evidence access or authorized historical query.",
+      "extraction": "HOLD"
+    },
+    {
+      "id": "IF-14",
+      "name": "Time and freshness",
+      "classification": "PORTABLE_SEMANTICS",
+      "evidence": [
+        "CHR-SYNC",
+        "CHR-KERNEL",
+        "P-TRANSPORT",
+        "C-CURRENT",
+        "R-DELIVERY",
+        "G-SESSION"
+      ],
+      "review": "Separate local deadline enforcement and Chronograf qualified relation; explicit source/receiver/arrival/cutoff and uncertainty.",
+      "non_inference": "Reviewed Chronograf sync is manifest maintenance, not clock qualification. No universal clock conversion, no restamping or SLA from fixture.",
+      "extraction": "HOLD"
+    }
+  ],
+  "transport_profiles": [
+    {
+      "id": "PERIPH_REVIEW",
+      "framing": "LF UTF-8 JSON",
+      "bound": "2048 B",
+      "peer": "TLS1.3 connected peer",
+      "termination": "reject float; one review frame",
+      "interchangeable": false
+    },
+    {
+      "id": "PERIPH_DENY",
+      "framing": "u32 big-endian length + canonical ASCII JSON",
+      "bound": "131072 B",
+      "peer": "mTLS exact peer/challenge",
+      "termination": "multi-frame pull/notification/ACK/confirmation",
+      "interchangeable": false
+    },
+    {
+      "id": "MANAGER_READ",
+      "framing": "u32 big-endian length + exact UTF-8 bytes",
+      "bound": "65536 B",
+      "peer": "Linux same-UID SO_PEERCRED",
+      "termination": "one request/response; half-close/EOF",
+      "interchangeable": false
+    },
+    {
+      "id": "RI_LOGICAL",
+      "framing": "process-local object",
+      "bound": "8 complete pairs / 65536 retained bytes",
+      "peer": "trusted fixture owner/thread + opaque channel",
+      "termination": "not a wire protocol or authenticated grant",
+      "interchangeable": false
+    }
+  ],
+  "leaf_candidates": [
+    {
+      "id": "LEAF-IO",
+      "family": "IF-03",
+      "status": "HOLD",
+      "next": "Design interface for exact byte read/write with finite upper bound and absolute deadline, typed truncation/timeout/oversize; keep framing, EOF, peer auth and codec owner-specific. Cross-owner original and replacement parity, no backend deadline claim."
+    },
+    {
+      "id": "LEAF-FILE",
+      "family": "IF-07",
+      "status": "HOLD",
+      "next": "Design a narrow bytes-to-private-file replace primitive only with explicit dirfd/owner contract, bounded bytes, no-follow, fsync/replace/fsync, uncertain outcome and injected staging policy. Preserve each store recovery and CAS/floor. Real process-exit matrix and no production storage migration."
+    }
+  ],
+  "retained_gates": [
+    {
+      "id": "G-01",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-02",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-03",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-04",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-05",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-06",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-07",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-08",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-09",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-10",
+      "status": "HOLD"
+    }
+  ],
+  "source_review_scope": "SELECTED_FILES_STATIC_ONLY",
+  "new_runtime_edges": []
+}

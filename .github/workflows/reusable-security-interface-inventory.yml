@@ -1,0 +1,98 @@
+name: PERIPH C.4B.2E.3A reusable interface inventory
+on:
+  pull_request:
+    paths:
+      - 'docs/REUSABLE-SECURITY-INTERFACE-INVENTORY.md'
+      - 'docs/reusable-security-interfaces-2026-12-01.json'
+      - 'labs/reusable_security/**'
+      - '.github/workflows/reusable-security-interface-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 93dadad3d2afae86655cadee02821748608a7737
+          path: .upstream/core
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: 3430f4c8267fb0879c4f69692479325d869b3741
+          path: .upstream/ri
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-cognition
+          ref: 3e745b3c66698d55f0de0914ad6dfe314e90e4b3
+          path: .upstream/cog
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-module-manager
+          ref: acd89eb774e0223ce82df487902918bf9f06294b
+          path: .upstream/manager
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 9c313230fd16ab660f5d191d2379494cd1f706fc
+          path: .upstream/ext
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: f06b15b26af4b139bdc586caa504b55dae5b2ab7
+          path: .upstream/cal
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 74256e7b4e675f437d79a011a5ea04fd441aec01
+          path: .upstream/evol
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: RobotChronograf/chronograf
+          ref: 80dc9cc3dd0cf16a94a0c6b08ce4c8c5a37ae6b5
+          path: .upstream/chronograf
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-console
+          ref: b331dd32415eeda0d107676920a6dea91170cc4f
+          path: .upstream/console
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact additive review scope
+        run: |
+          git diff --check fbc8b2f70b006e9a75f0742b6a64c6e49dc43e2c HEAD
+          python - <<'PY'
+          import subprocess
+          expected={"A\t"+p for p in ("docs/REUSABLE-SECURITY-INTERFACE-INVENTORY.md", "docs/reusable-security-interfaces-2026-12-01.json", "labs/reusable_security/verify.py", "labs/reusable_security/test_inventory.py", ".github/workflows/reusable-security-interface-inventory.yml")}
+          actual=set(subprocess.check_output(["git","diff","--name-status","fbc8b2f70b006e9a75f0742b6a64c6e49dc43e2c","HEAD"],text=True).splitlines())
+          if actual != expected:
+              raise SystemExit("UNEXPECTED_E3A_DELTA")
+          PY
+      - name: Verify static source interfaces, observed dependencies and retained gates
+        run: |
+          python labs/reusable_security/verify.py
+          python -O labs/reusable_security/verify.py
+          python -m unittest discover -s labs/reusable_security -p test_inventory.py -v
+          python -O -m unittest discover -s labs/reusable_security -p test_inventory.py -v
