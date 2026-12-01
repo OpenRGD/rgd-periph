@@ -1,0 +1,75 @@
+name: PERIPH C.4B.2D.2A RI stored-access revocation conformance
+on:
+  pull_request:
+    paths:
+      - 'labs/ri_release/**'
+      - '.github/workflows/ri-release-conformance.yml'
+      - 'docs/RI-RELEASE-CONFORMANCE.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cross-owner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: bb8a48037bd309d739b66ca36132bb2e6b288b38
+          path: .upstream/ri
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact source and additive scope
+        run: |
+          test "$(git -C .upstream/ri rev-parse HEAD)" = bb8a48037bd309d739b66ca36132bb2e6b288b38
+          test "$(git hash-object .upstream/ri/src/reality_ingress/evidence_access.py)" = 42cf218b38b49083e2201e10fa2f33bba94ed6df
+          test "$(git hash-object authorization_candidate/durable_revocation.py)" = 71cebe377e4f959dae1b7d0edf032b3c9cbe9669
+          test "$(git hash-object authorization_candidate/revocation_delivery.py)" = 6ed17fa491674b35f562cb0d7a0108f2c9643f4b
+          test "$(git hash-object authorization_candidate/tests/test_revocation_delivery.py)" = d6787c4b3f9308e407d47141f7f6b551a2e599da
+          git merge-base --is-ancestor 47a27ab139922fe3dac774e8312cffa1a72a9f66 HEAD
+          git diff --check 47a27ab139922fe3dac774e8312cffa1a72a9f66 HEAD
+          python - <<'PY'
+          import subprocess
+          expected = {"A\t"+p for p in (".github/workflows/ri-release-conformance.yml",
+              "docs/RI-RELEASE-CONFORMANCE.md","labs/ri_release/conformance.py")}
+          actual = set(subprocess.check_output(["git","diff","--name-status",
+              "47a27ab139922fe3dac774e8312cffa1a72a9f66","HEAD"],text=True).splitlines())
+          if actual != expected:
+              raise SystemExit("UNEXPECTED_D2A_DELTA")
+          PY
+      - name: Exact source-lab dependency lock
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          case "$MATRIX_PYTHON" in
+            3.10) lock=requirements-host.py310-linux-x86_64.lock.txt; expected=b1647a07730085b744fc2fc127ce1e7a68a54d0f ;;
+            3.12) lock=requirements-host.lock.txt; expected=e9ae4582542aa07327691ab5c4352589377c0c5b ;;
+            *) exit 2 ;;
+          esac
+          test "$(git hash-object "$lock")" = "$expected"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip check
+      - name: Cross-owner stored release and original owner tests
+        env:
+          RI_CHECKOUT: ${{ github.workspace }}/.upstream/ri
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/.upstream/ri/src
+        run: |
+          python labs/ri_release/conformance.py
+          python -O labs/ri_release/conformance.py
+          python -m unittest discover -s .upstream/ri/tests_access -p test_evidence_access.py -v
+          python -O -m unittest discover -s .upstream/ri/tests_access -p test_evidence_access.py -v
+          python -m unittest discover -s authorization_candidate/tests -p test_revocation_delivery.py -v
+          python -O -m unittest discover -s authorization_candidate/tests -p test_revocation_delivery.py -v
+          git -C .upstream/ri diff --exit-code
