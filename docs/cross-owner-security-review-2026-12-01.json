@@ -1,0 +1,471 @@
+{
+  "format": "periph-cross-owner-reconciliation-v1",
+  "date": "2026-12-01",
+  "maturity": "candidate",
+  "parent": "c4bdb8a16a8e48583a3aff606ac598b9332bc075",
+  "previous_inventory_blob": "596e7aa31081e000f8b8be9d37ba3da428ecf61e",
+  "normative": false,
+  "accepted": false,
+  "joint_signoff": false,
+  "extraction_approved": false,
+  "operational_authority": false,
+  "actuation_enabled": false,
+  "checkouts": {
+    "core": {
+      "repository": "OpenRGD/openrgd",
+      "head": "5b733b6dd41d7bf157c2675c6fd2defc53cd8d05"
+    },
+    "ri": {
+      "repository": "OpenRGD/rgd-reality-ingress",
+      "head": "fa5a48b5bad41041ccb110a55b990ea9a46d9650"
+    },
+    "cal25": {
+      "repository": "OpenRGD/rgd-calibration",
+      "head": "f06b15b26af4b139bdc586caa504b55dae5b2ab7"
+    },
+    "cal26": {
+      "repository": "OpenRGD/rgd-calibration",
+      "head": "24fc143c8d962dfbfe57233788d70c70f89962dc"
+    },
+    "evol": {
+      "repository": "OpenRGD/openrgd",
+      "head": "74256e7b4e675f437d79a011a5ea04fd441aec01"
+    },
+    "manager": {
+      "repository": "OpenRGD/rgd-module-manager",
+      "head": "acd89eb774e0223ce82df487902918bf9f06294b"
+    },
+    "console": {
+      "repository": "OpenRGD/rgd-console",
+      "head": "b331dd32415eeda0d107676920a6dea91170cc4f"
+    }
+  },
+  "sources": [
+    {
+      "id": "CORE-54",
+      "checkout": "core",
+      "commit": "b2deb6e20cc48d2b92957843395772069b71addb",
+      "ci_run": 46714008361,
+      "level": "LIMIT_CHARACTERIZATION",
+      "blobs": {
+        "docs/reconciliation/authority-witness/CORE_C_2D3A1.md": "c8fe12d33c11f98ded25fb13b6dc1c4bb4b3755d",
+        "docs/reconciliation/authority-witness/STATUS.json": "d28c4b735e6b076b9596ccc8d03f0705fb0a76b2",
+        "tests_identity/current_state/characterization.py": "d2242db115914afef9579bb1bcfdfe11bc27af4e"
+      }
+    },
+    {
+      "id": "CORE-55",
+      "checkout": "core",
+      "commit": "5b733b6dd41d7bf157c2675c6fd2defc53cd8d05",
+      "ci_run": 46715888347,
+      "level": "OFFLINE_SIGNED_COMPARISON",
+      "blobs": {
+        "contracts/identity/current-witness-statements/v0.1.0/README.md": "e52c06b0a2acb00829594d8f428c5ce5203772fc",
+        "contracts/identity/current-witness-statements/v0.1.0/STATUS.json": "1463eeb9e4b5220cfa574357fc3a31d5c5fb6679",
+        "contracts/identity/current-witness-statements/v0.1.0/current_witness.py": "94576868aaaf3a51380d3f807966526528e2c077",
+        "contracts/identity/current-witness-statements/v0.1.0/conformance.py": "f6c92e48c59a5f16e96fb77916184813de1c8e09"
+      }
+    },
+    {
+      "id": "RI-18",
+      "checkout": "ri",
+      "commit": "fa5a48b5bad41041ccb110a55b990ea9a46d9650",
+      "ci_run": 46713646322,
+      "level": "SYNTHETIC_OWNER_PAIRING",
+      "blobs": {
+        "docs/RI-LIVE-M21B2A-PAIRING.md": "f963938444e22dea204e1ab5ffd078425e3c20f9",
+        "src/reality_ingress/live_pairing.py": "8757406568f4b6e1b99d9f4a1e850f712585eae0",
+        "tests_live_pairing_external/test_owner_pairing.py": "a85d9f3bda9722b9893d29531db3e24fc8eec89c"
+      }
+    },
+    {
+      "id": "CAL-25",
+      "checkout": "cal25",
+      "commit": "f06b15b26af4b139bdc586caa504b55dae5b2ab7",
+      "ci_run": 46710494149,
+      "level": "OFFLINE_APPROVAL_READINESS",
+      "blobs": {
+        "docs/handoffs/CAL-SCHEMA-01D3B2A-TO-OWNERS.md": "584d63e37f3929f2a4497a513b7d09d2253b8060"
+      }
+    },
+    {
+      "id": "CAL-26",
+      "checkout": "cal26",
+      "commit": "24fc143c8d962dfbfe57233788d70c70f89962dc",
+      "ci_run": 46714404194,
+      "level": "SYNTHETIC_DECLARATION_REVIEW",
+      "blobs": {
+        "docs/handoffs/CAL-SCHEMA-01E1-TO-CORE-EVOL.md": "bface7c179502e072404b60ef4351881c540ef1b"
+      }
+    },
+    {
+      "id": "EVOL-53",
+      "checkout": "evol",
+      "commit": "74256e7b4e675f437d79a011a5ea04fd441aec01",
+      "ci_run": 46711229691,
+      "level": "OFFLINE_DERIVED_READ",
+      "blobs": {
+        "contracts/evolution/v0.2.0/EVOL_E3_OWNER_HANDOFF.md": "950e6063ef9619e90862960f6f3a6a0d2787aceb"
+      }
+    },
+    {
+      "id": "MANAGER-5",
+      "checkout": "manager",
+      "commit": "acd89eb774e0223ce82df487902918bf9f06294b",
+      "ci_run": 46249119025,
+      "level": "LOCAL_READ_ONLY_SERVICE",
+      "blobs": {
+        "docs/SERVICE.md": "fdaf305e8f52fce3c014dd5133e2bb6bf766aec8"
+      }
+    },
+    {
+      "id": "CONSOLE-22",
+      "checkout": "console",
+      "commit": "b331dd32415eeda0d107676920a6dea91170cc4f",
+      "ci_run": null,
+      "level": "SOURCE_REVIEW_ONLY",
+      "blobs": {
+        "services/api/src/imu.rs": "667875c7e5e9596fba8220030d8f0096052dbbab",
+        "services/api/src/routes.rs": "4da0ec3f13497406ffafa519ae09cb61e107ea1f"
+      }
+    }
+  ],
+  "private_owner_review": {
+    "owner": "IMU",
+    "scope": "PRIVATE_OWNER_REHEARSAL_METADATA_ONLY",
+    "result": "CI_SUCCESS_OBSERVED",
+    "public_basis": "https://github.com/OpenRGD/rgd-reality-ingress/pull/15#issuecomment-7320844612",
+    "public_ci_reexecution": false
+  },
+  "decisions": [
+    {
+      "id": "E2-01",
+      "disposition": "ACCEPT",
+      "owner": "Core / independent witness",
+      "return_status": "REQUEST_RECEIVED",
+      "return_ref": "https://github.com/OpenRGD/rgd-periph/pull/4#issuecomment-7320867818",
+      "evidence": [
+        "CORE-54",
+        "CORE-55"
+      ],
+      "invariants": [
+        "CS-01",
+        "CS-07",
+        "CS-10"
+      ],
+      "gates": [
+        "G-01",
+        "G-07"
+      ],
+      "condition": "Independent witness is a scoped continuity reviewer, never issuer, status author or resource authority. No public subject lookup, blind signing or global kill switch.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-02",
+      "disposition": "CHANGE",
+      "owner": "Core / PERIPH transport boundary",
+      "return_status": "REQUEST_RECEIVED",
+      "return_ref": "https://github.com/OpenRGD/rgd-periph/pull/6#issuecomment-7321120054",
+      "evidence": [
+        "CORE-55",
+        "CORE-54"
+      ],
+      "invariants": [
+        "CS-02",
+        "CS-04",
+        "CS-05",
+        "CS-06"
+      ],
+      "gates": [
+        "G-01",
+        "G-06",
+        "G-07"
+      ],
+      "condition": "Reuse role-specific challenge, exact request/lane, bounded deadline and distinct key principles. Statement consistency is not authenticated current source truth, durable witness or endpoint proof. Do not equate signed response with deny ACK.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-03",
+      "disposition": "CHANGE",
+      "owner": "Core / resource owners / independent safety",
+      "return_status": "REQUEST_RECEIVED",
+      "return_ref": "https://github.com/OpenRGD/rgd-periph/pull/4#issuecomment-7320867818",
+      "evidence": [
+        "CORE-54",
+        "CORE-55"
+      ],
+      "invariants": [
+        "CS-07",
+        "CS-08",
+        "CS-10"
+      ],
+      "gates": [
+        "G-01",
+        "G-02",
+        "G-08"
+      ],
+      "condition": "UNKNOWN/conflict/stale means scoped protective HOLD; never fabricate a denial or identity termination. Known signed terminal denial is retained without holder; gap requires ordered evidence. Keep independent safety and separately authorized diagnostics available.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-04",
+      "disposition": "ACCEPT",
+      "owner": "RI / IMU / Console",
+      "return_status": "BOUNDARY_RETURN_RECEIVED",
+      "return_ref": "https://github.com/OpenRGD/rgd-periph/pull/4#issuecomment-7320842902",
+      "evidence": [
+        "RI-18",
+        "CONSOLE-22"
+      ],
+      "invariants": [
+        "CS-03",
+        "CS-05",
+        "CS-10"
+      ],
+      "gates": [
+        "G-03",
+        "G-05"
+      ],
+      "condition": "Accept exact supplied-pair synthetic evidence only. Original body commitment, actual normalized bytes, source ACK and receiver acceptance distinct; no source authentication, queue, time or grant inferred.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-05",
+      "disposition": "HOLD",
+      "owner": "RI release owner",
+      "return_status": "BOUNDARY_RETURN_RECEIVED",
+      "return_ref": "https://github.com/OpenRGD/rgd-periph/pull/4#issuecomment-7320348541",
+      "evidence": [
+        "RI-18"
+      ],
+      "invariants": [
+        "CS-03",
+        "CS-06",
+        "CS-08",
+        "CS-09"
+      ],
+      "gates": [
+        "G-02",
+        "G-03",
+        "G-06"
+      ],
+      "condition": "D.2B remains blocked until RI B.2B–D actual port/lease/loss/fence, exact owner source hooks and nonblocking concurrent parity. No duplicate RI port or mandatory PERIPH import.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-06",
+      "disposition": "HOLD",
+      "owner": "COG / RI / Core",
+      "return_status": "BOUNDARY_RETURN_RECEIVED",
+      "return_ref": "https://github.com/OpenRGD/rgd-periph/pull/5#issuecomment-7320843758",
+      "evidence": [
+        "RI-18",
+        "CORE-55"
+      ],
+      "invariants": [
+        "CS-03",
+        "CS-05",
+        "CS-08"
+      ],
+      "gates": [
+        "G-02",
+        "G-04",
+        "G-05",
+        "G-06"
+      ],
+      "condition": "D.3A remains accepted offline; D.3B needs actual RI release, full contributing evidence lifetimes and independent current checks. Actual existing Work closure, zero reservations, late ticket/output refusal; no autonomous cancellation inferred.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-07",
+      "disposition": "HOLD",
+      "owner": "Chronograf",
+      "return_status": "AWAITING_INDEPENDENT_RETURN",
+      "return_ref": "https://github.com/RobotChronograf/chronograf/issues/1#issuecomment-7320349533",
+      "evidence": [
+        "RI-18",
+        "CORE-55",
+        "EVOL-53",
+        "CAL-25"
+      ],
+      "invariants": [
+        "CS-05"
+      ],
+      "gates": [
+        "G-05",
+        "G-09"
+      ],
+      "condition": "Require qualified source/receiver/arrival/measurement/review/commit/cutoff relation with uncertainty, clock/boot/domain and explicit UNRESOLVED. UTC signature intervals are not clock qualification.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-08",
+      "disposition": "CHANGE",
+      "owner": "CAL approval authority",
+      "return_status": "REQUEST_RECEIVED",
+      "return_ref": "https://github.com/OpenRGD/rgd-periph/pull/4#issuecomment-7320414173",
+      "evidence": [
+        "CAL-25",
+        "CORE-55"
+      ],
+      "invariants": [
+        "CS-01",
+        "CS-03",
+        "CS-04",
+        "CS-10"
+      ],
+      "gates": [
+        "G-01",
+        "G-02",
+        "G-05",
+        "G-09"
+      ],
+      "condition": "Retain recommendation and hierarchy review; independently prove holder, appointment, current scope/purpose, evidence access, applicability and durable acceptance. No grant from A04, ACK or signatures.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-09",
+      "disposition": "HOLD",
+      "owner": "CAL / PERIPH / HAL / Body Adapter",
+      "return_status": "REQUEST_RECEIVED",
+      "return_ref": "https://github.com/OpenRGD/rgd-periph/pull/3#issuecomment-7320958034",
+      "evidence": [
+        "CAL-26",
+        "CONSOLE-22"
+      ],
+      "invariants": [
+        "CS-02",
+        "CS-03",
+        "CS-10"
+      ],
+      "gates": [
+        "G-08",
+        "G-09",
+        "G-10"
+      ],
+      "condition": "Exact approved physical binding, native count/reference/boot, firmware and input/output coordinate proof remain separate. No motor command, homing, device discovery or inferred calibration. Non-actuating owner evidence required.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-10",
+      "disposition": "ACCEPT",
+      "owner": "EVOL / History / Core-D",
+      "return_status": "REQUEST_RECEIVED",
+      "return_ref": "https://github.com/OpenRGD/openrgd/blob/74256e7b4e675f437d79a011a5ea04fd441aec01/contracts/evolution/v0.2.0/EVOL_E3_OWNER_HANDOFF.md",
+      "evidence": [
+        "EVOL-53",
+        "CORE-54"
+      ],
+      "invariants": [
+        "CS-03",
+        "CS-05",
+        "CS-10"
+      ],
+      "gates": [
+        "G-05",
+        "G-09"
+      ],
+      "condition": "Accept distinction between historical content, knowledge cutoff and present access. AS_KNOWN_AT remains blocked without authenticated owner read/cutoff; no future leakage, empty-history inference or access from a historical binding.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-11",
+      "disposition": "CHANGE",
+      "owner": "Manager / Console / PERIPH / IMU / Pulse",
+      "return_status": "AWAITING_INDEPENDENT_RETURN",
+      "return_ref": "https://github.com/OpenRGD/rgd-module-manager/pull/5#issuecomment-7318189782",
+      "evidence": [
+        "MANAGER-5",
+        "CONSOLE-22",
+        "CAL-26"
+      ],
+      "invariants": [
+        "CS-02",
+        "CS-03",
+        "CS-06",
+        "CS-08"
+      ],
+      "gates": [
+        "G-06",
+        "G-08",
+        "G-10"
+      ],
+      "condition": "Manager owns artifact installation/integrity; PERIPH alone supervises approved physical acquisition. Same UID or installed artifact not operator identity, permission or activation. Exact lifecycle owner/selector/rollback and independent effect gate required.",
+      "operational": "HOLD"
+    },
+    {
+      "id": "E2-12",
+      "disposition": "HOLD",
+      "owner": "Core + all affected owners",
+      "return_status": "REVIEW_OPEN",
+      "return_ref": "https://github.com/OpenRGD/rgd-periph/pull/6",
+      "evidence": [
+        "CORE-55",
+        "RI-18",
+        "MANAGER-5",
+        "CAL-25"
+      ],
+      "invariants": [
+        "CS-01",
+        "CS-06",
+        "CS-07",
+        "CS-10"
+      ],
+      "gates": [
+        "G-01",
+        "G-03",
+        "G-04",
+        "G-05",
+        "G-06",
+        "G-07",
+        "G-08",
+        "G-09",
+        "G-10"
+      ],
+      "condition": "No shared package/ABI, new issuer, universal ledger or production adoption. E.3 needs exact owner interfaces, independent actual release/Work/current authority and isolated transport evidence.",
+      "operational": "HOLD"
+    }
+  ],
+  "retained_gates": [
+    {
+      "id": "G-01",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-02",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-03",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-04",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-05",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-06",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-07",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-08",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-09",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-10",
+      "status": "HOLD"
+    }
+  ]
+}

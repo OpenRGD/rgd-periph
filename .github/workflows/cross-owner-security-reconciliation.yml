@@ -1,0 +1,93 @@
+name: PERIPH C.4B.2E.2 cross-owner security reconciliation
+on:
+  pull_request:
+    paths:
+      - 'docs/CROSS-OWNER-SECURITY-RECONCILIATION.md'
+      - 'docs/cross-owner-security-review-2026-12-01.json'
+      - 'labs/cross_owner_security/**'
+      - '.github/workflows/cross-owner-security-reconciliation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 5b733b6dd41d7bf157c2675c6fd2defc53cd8d05
+          path: .upstream/core
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: fa5a48b5bad41041ccb110a55b990ea9a46d9650
+          path: .upstream/ri
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: f06b15b26af4b139bdc586caa504b55dae5b2ab7
+          path: .upstream/cal25
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 24fc143c8d962dfbfe57233788d70c70f89962dc
+          path: .upstream/cal26
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 74256e7b4e675f437d79a011a5ea04fd441aec01
+          path: .upstream/evol
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-module-manager
+          ref: acd89eb774e0223ce82df487902918bf9f06294b
+          path: .upstream/manager
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-console
+          ref: b331dd32415eeda0d107676920a6dea91170cc4f
+          path: .upstream/console
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact additive review scope
+        run: |
+          git diff --check c4bdb8a16a8e48583a3aff606ac598b9332bc075 HEAD
+          python - <<'PY'
+          import subprocess
+          expected={"A\t"+p for p in ("docs/CROSS-OWNER-SECURITY-RECONCILIATION.md", "docs/cross-owner-security-review-2026-12-01.json", "labs/cross_owner_security/verify.py", "labs/cross_owner_security/test_review.py", ".github/workflows/cross-owner-security-reconciliation.yml")}
+          actual=set(subprocess.check_output(["git","diff","--name-status","c4bdb8a16a8e48583a3aff606ac598b9332bc075","HEAD"],text=True).splitlines())
+          if actual != expected:
+              raise SystemExit("UNEXPECTED_E2_DELTA")
+          PY
+      - name: Verify source commitments, dispositions and inherited gates
+        run: |
+          python labs/cross_owner_security/verify.py
+          python -O labs/cross_owner_security/verify.py
+          python -m unittest discover -s labs/cross_owner_security -p test_review.py -v
+          python -O -m unittest discover -s labs/cross_owner_security -p test_review.py -v
