@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:periph:transport:status-response:v0.1-candidate",
+  "title": "PERIPH authenticated status response (synthetic lab candidate)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "scope",
+    "outcome",
+    "status",
+    "source_kind",
+    "status_observed",
+    "physical_observation",
+    "lineage_verified",
+    "grants_authority",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd.periph.status-response.v0.1-candidate"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_id",
+        "robot_id",
+        "peripheral_id"
+      ],
+      "properties": {
+        "host_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "robot_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "peripheral_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "observed",
+        "denied",
+        "authority_unavailable",
+        "status_unavailable",
+        "audit_unavailable"
+      ]
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "urn:openrgd:host:peripheral-host-response:v0.1-candidate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source_kind": {
+      "const": "synthetic_lab"
+    },
+    "status_observed": {
+      "type": "boolean"
+    },
+    "physical_observation": {
+      "const": false
+    },
+    "lineage_verified": {
+      "const": false
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "actuation_enabled": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "observed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "$ref": "urn:openrgd:host:peripheral-host-response:v0.1-candidate"
+          },
+          "status_observed": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "status": {
+            "type": "null"
+          },
+          "status_observed": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

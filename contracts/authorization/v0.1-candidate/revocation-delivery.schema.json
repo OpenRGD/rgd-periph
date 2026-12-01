@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:periph:authorization:revocation-delivery:v0.1-candidate",
+  "title": "Authenticated revocation delivery claims (not credentials)",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "binding",
+        "challenge",
+        "grants_authority",
+        "actuation_enabled",
+        "known"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.periph.revocation-delivery.v0.1-candidate"
+        },
+        "kind": {
+          "const": "pull"
+        },
+        "binding": {
+          "$ref": "urn:openrgd:periph:authorization:revocation-checkpoint:v0.1-candidate#/properties/binding"
+        },
+        "challenge": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "known": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sequence",
+                "sha256"
+              ],
+              "properties": {
+                "sequence": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "binding",
+        "challenge",
+        "grants_authority",
+        "actuation_enabled",
+        "checkpoint"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.periph.revocation-delivery.v0.1-candidate"
+        },
+        "kind": {
+          "const": "notification"
+        },
+        "binding": {
+          "$ref": "urn:openrgd:periph:authorization:revocation-checkpoint:v0.1-candidate#/properties/binding"
+        },
+        "challenge": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "checkpoint": {
+          "$ref": "urn:openrgd:periph:authorization:revocation-checkpoint:v0.1-candidate"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "binding",
+        "challenge",
+        "grants_authority",
+        "actuation_enabled",
+        "committed"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.periph.revocation-delivery.v0.1-candidate"
+        },
+        "kind": {
+          "const": "ack"
+        },
+        "binding": {
+          "$ref": "urn:openrgd:periph:authorization:revocation-checkpoint:v0.1-candidate#/properties/binding"
+        },
+        "challenge": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "committed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sequence",
+            "sha256"
+          ],
+          "properties": {
+            "sequence": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "binding",
+        "challenge",
+        "grants_authority",
+        "actuation_enabled",
+        "committed",
+        "current"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.periph.revocation-delivery.v0.1-candidate"
+        },
+        "kind": {
+          "const": "committed"
+        },
+        "binding": {
+          "$ref": "urn:openrgd:periph:authorization:revocation-checkpoint:v0.1-candidate#/properties/binding"
+        },
+        "challenge": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "committed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sequence",
+            "sha256"
+          ],
+          "properties": {
+            "sequence": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "current": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sequence",
+            "sha256"
+          ],
+          "properties": {
+            "sequence": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

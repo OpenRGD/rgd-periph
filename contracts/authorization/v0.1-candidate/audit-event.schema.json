@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:periph:authorization:audit-event:v0.1-candidate",
+  "title": "PERIPH minimal local audit event; no credential or authority",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "scope",
+    "client_id",
+    "capability",
+    "policy_revision",
+    "principal",
+    "grant_id",
+    "authority_id",
+    "receipt_id",
+    "clock_domain",
+    "phase",
+    "outcome",
+    "observed_revision",
+    "grants_authority",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd.periph.audit-event.v0.1-candidate"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_id",
+        "robot_id",
+        "peripheral_id"
+      ],
+      "properties": {
+        "host_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "robot_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "peripheral_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        }
+      }
+    },
+    "client_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+    },
+    "capability": {
+      "const": "peripheral.status.read"
+    },
+    "policy_revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "principal": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "issuer_id",
+            "subject_id",
+            "session_id",
+            "client_id"
+          ],
+          "properties": {
+            "issuer_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+            },
+            "subject_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+            },
+            "session_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+            },
+            "client_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "grant_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "authority_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "receipt_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "clock_domain": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._:-]{0,99}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "phase": {
+      "enum": [
+        "decision",
+        "result",
+        "release"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "admitted_read",
+        "denied",
+        "authority_unavailable",
+        "replay_denied",
+        "observed",
+        "status_unavailable",
+        "release_allowed"
+      ]
+    },
+    "observed_revision": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "actuation_enabled": {
+      "const": false
+    }
+  }
+}
