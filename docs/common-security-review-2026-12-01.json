@@ -1,0 +1,433 @@
+{
+  "format": "periph-common-security-review-v1",
+  "date": "2026-12-01",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "extraction_approved": false,
+  "operational_authority": false,
+  "actuation_enabled": false,
+  "parent": "f72c037ca4dfaf9d5fe3b06ea7b9d495ac418fe6",
+  "checkouts": {
+    "periph": {
+      "repository": "OpenRGD/rgd-periph",
+      "head": "f72c037ca4dfaf9d5fe3b06ea7b9d495ac418fe6"
+    },
+    "core": {
+      "repository": "OpenRGD/openrgd",
+      "head": "8605c834b79420a8ef20b8370d65c041d83f8d23"
+    },
+    "ri_stored": {
+      "repository": "OpenRGD/rgd-reality-ingress",
+      "head": "bb8a48037bd309d739b66ca36132bb2e6b288b38"
+    },
+    "ri_live": {
+      "repository": "OpenRGD/rgd-reality-ingress",
+      "head": "d1295346378d15ea4a2f8bdc71870179bbc227c7"
+    },
+    "cog": {
+      "repository": "OpenRGD/rgd-cognition",
+      "head": "3e745b3c66698d55f0de0914ad6dfe314e90e4b3"
+    },
+    "cal": {
+      "repository": "OpenRGD/rgd-calibration",
+      "head": "b76446de294a9951b393b2e5102733c440930025"
+    }
+  },
+  "sources": [
+    {
+      "id": "PERIPH-B2C",
+      "checkout": "periph",
+      "commit": "a17c841a21755aa3c72fc8a4d3137937b52137c8",
+      "ci_run": 46695231656,
+      "level": "ACTUAL_PROVIDER_LAB",
+      "blobs": {
+        "authorization_candidate/provider_identity.py": "14246e84dd40e1fc6e32f6cdfe1ece29e0bd3127",
+        "authorization_candidate/revocation_delivery.py": "6ed17fa491674b35f562cb0d7a0108f2c9643f4b",
+        "authorization_candidate/durable_revocation.py": "71cebe377e4f959dae1b7d0edf032b3c9cbe9669"
+      }
+    },
+    {
+      "id": "PERIPH-D1",
+      "checkout": "periph",
+      "commit": "47a27ab139922fe3dac774e8312cffa1a72a9f66",
+      "ci_run": 46704812361,
+      "level": "CROSS_OWNER_SYNTHETIC",
+      "blobs": {
+        "labs/core_identity/reconcile.py": "a67fd83d1ad2b6edc92b6c8c3d906532d3189b08"
+      }
+    },
+    {
+      "id": "PERIPH-D2A",
+      "checkout": "periph",
+      "commit": "f0ab5bb7edfb28c463879af02eeade53e5ba9baa",
+      "ci_run": 46706062300,
+      "level": "CROSS_OWNER_SYNTHETIC",
+      "blobs": {
+        "labs/ri_release/conformance.py": "63d37ea08513d6e4537af7c134916b9f196fd6c3"
+      }
+    },
+    {
+      "id": "PERIPH-D3A",
+      "checkout": "periph",
+      "commit": "f72c037ca4dfaf9d5fe3b06ea7b9d495ac418fe6",
+      "ci_run": 46710051599,
+      "level": "CROSS_OWNER_SYNTHETIC",
+      "blobs": {
+        "labs/cog_work/conformance.py": "20617457c14dbe016c8b731d61d95513db648002",
+        "docs/COMMON-SECURITY-PROTOCOLS.md": "7dca9dc3aec517e2fd4d217d0dcab2ad8276af48"
+      }
+    },
+    {
+      "id": "CORE-C2B",
+      "checkout": "core",
+      "commit": "e9440dbfca6e6ec0f3359f19ab2e6d2b0436af57",
+      "ci_run": 46703324941,
+      "level": "ACTUAL_PROVIDER_LAB",
+      "blobs": {
+        "contracts/identity/principal-binding/v0.1.0/principal_binding.py": "f61e68a7bb5a3be3e1f85b376088f919d8c3b04f"
+      }
+    },
+    {
+      "id": "CORE-C2C",
+      "checkout": "core",
+      "commit": "9cab96eb02d846c963bfe1bf102dd58d60408e21",
+      "ci_run": 46705154178,
+      "level": "OFFLINE_CRYPTO",
+      "blobs": {
+        "contracts/identity/provider-trust/v0.1.0/trust_review.py": "6763649d5799cda6c4e2e37c3b692be78be1b712",
+        "contracts/identity/provider-trust/v0.1.0/STATUS.json": "b679deea46721955c381e28e7ffd9a0a4a7e3ca4"
+      }
+    },
+    {
+      "id": "CORE-C2D1",
+      "checkout": "core",
+      "commit": "470d98ebb33ec92d27db46828dda7762d9dc8740",
+      "ci_run": 46708451065,
+      "level": "OFFLINE_CRYPTO",
+      "blobs": {
+        "contracts/identity/trust-hierarchy/v0.1.0/hierarchy_review.py": "a5ede66c49f5d3a652a738ba5fe1f0638c18e1b2",
+        "contracts/identity/trust-hierarchy/v0.1.0/STATUS.json": "654898773a76e83c29296bef41cb3822b324e571"
+      }
+    },
+    {
+      "id": "CORE-C2D2",
+      "checkout": "core",
+      "commit": "8605c834b79420a8ef20b8370d65c041d83f8d23",
+      "ci_run": 46710094342,
+      "level": "OFFLINE_DURABILITY",
+      "blobs": {
+        "contracts/identity/durable-trust-state/v0.1.0/durable_trust.py": "e752aca84199cf2f9dfeb2f6ca39269d3246cc6e",
+        "contracts/identity/durable-trust-state/v0.1.0/STATUS.json": "13f8147c1448bbcb9905225c536e1b2317952ece"
+      }
+    },
+    {
+      "id": "RI-STORED",
+      "checkout": "ri_stored",
+      "commit": "bb8a48037bd309d739b66ca36132bb2e6b288b38",
+      "ci_run": 46243917097,
+      "level": "STORED_OWNER_LAB",
+      "blobs": {
+        "src/reality_ingress/evidence_access.py": "42cf218b38b49083e2201e10fa2f33bba94ed6df",
+        "src/reality_ingress/consumer_ref.py": "a34f4cbd924b58c849af215d175500f5a5ca2ece"
+      }
+    },
+    {
+      "id": "RI-LIVE-DESIGN",
+      "checkout": "ri_live",
+      "commit": "d1295346378d15ea4a2f8bdc71870179bbc227c7",
+      "ci_run": 46710157614,
+      "level": "DESIGN_ONLY",
+      "blobs": {
+        "docs/handoffs/RI-LIVE-01-COG-M21B1R.md": "dafd650bb7ca52024e14fe1a2566090c0614b537"
+      }
+    },
+    {
+      "id": "COG-WORK",
+      "checkout": "cog",
+      "commit": "3e745b3c66698d55f0de0914ad6dfe314e90e4b3",
+      "ci_run": 46292987919,
+      "level": "SYNTHETIC_OWNER_LAB",
+      "blobs": {
+        "src/rgd_cognition/attention_session_lab.py": "dd214bc0319c31f73ca1973f99afffa454300c90"
+      }
+    },
+    {
+      "id": "CAL-REVIEW",
+      "checkout": "cal",
+      "commit": "b76446de294a9951b393b2e5102733c440930025",
+      "ci_run": 46706639525,
+      "level": "OFFLINE_CRYPTO",
+      "blobs": {
+        "docs/handoffs/CAL-SCHEMA-01D3B1-TO-CORE-PERIPH-EVOL.md": "20bf1f7b9967f1ad8dadd60caf65ccd7d306a3d9"
+      }
+    }
+  ],
+  "invariants": [
+    {
+      "id": "CS-01",
+      "name": "Explicit trust domain and independently provisioned anchors",
+      "owner": "Core",
+      "classification": "COMMON_SEMANTIC",
+      "evidence": [
+        "CORE-C2B",
+        "CORE-C2C",
+        "CORE-C2D1",
+        "PERIPH-D1"
+      ],
+      "limit": "No TOFU, no trust in presented roots, no cross-role or cross-domain trust."
+    },
+    {
+      "id": "CS-02",
+      "name": "Exact subject, holder, actor, client, audience and runtime separation",
+      "owner": "Core + provider + resource owner",
+      "classification": "COMMON_SEMANTIC",
+      "evidence": [
+        "PERIPH-B2C",
+        "PERIPH-D1",
+        "CORE-C2B",
+        "CORE-C2D1"
+      ],
+      "limit": "Actual holder and operational mapping remain gated; login is not enrollment or a grant."
+    },
+    {
+      "id": "CS-03",
+      "name": "Independent bounded capability, purpose, consent and scope",
+      "owner": "Domain resource owner",
+      "classification": "DOMAIN_PROFILE",
+      "evidence": [
+        "PERIPH-D2A",
+        "RI-STORED",
+        "RI-LIVE-DESIGN",
+        "PERIPH-D3A",
+        "CAL-REVIEW"
+      ],
+      "limit": "No grant from identity, signature, install, reference or READY."
+    },
+    {
+      "id": "CS-04",
+      "name": "Typed signed exact-byte evidence and key-role separation",
+      "owner": "Core + competent issuer",
+      "classification": "STANDARD_PRIMITIVE",
+      "evidence": [
+        "CORE-C2C",
+        "CORE-C2D1",
+        "CAL-REVIEW"
+      ],
+      "limit": "Reuse vetted DSSE/Ed25519 implementation; not one signature type or one shared key."
+    },
+    {
+      "id": "CS-05",
+      "name": "Independent freshness, lifetime and qualified time",
+      "owner": "Chronograf + domain owner",
+      "classification": "COMMON_SEMANTIC",
+      "evidence": [
+        "PERIPH-D3A",
+        "COG-WORK",
+        "RI-LIVE-DESIGN",
+        "CORE-C2D2"
+      ],
+      "limit": "No restamping, no TTL renewal by retry, distinct time domains; qualification HOLD."
+    },
+    {
+      "id": "CS-06",
+      "name": "Authenticated bounded deny delivery and exact ACK correlation",
+      "owner": "PERIPH candidate transport owner",
+      "classification": "EXTRACTION_CANDIDATE",
+      "evidence": [
+        "PERIPH-B2C",
+        "PERIPH-D2A",
+        "PERIPH-D3A"
+      ],
+      "limit": "ACK is evidence of scoped receipt/commit, not current identity, consent or Work closure; no compulsory mTLS."
+    },
+    {
+      "id": "CS-07",
+      "name": "Durable commit-before-result, retained floors and no reset",
+      "owner": "Core + PERIPH + domain owner",
+      "classification": "EXTRACTION_CANDIDATE",
+      "evidence": [
+        "PERIPH-B2C",
+        "CORE-C2D2",
+        "PERIPH-D2A",
+        "PERIPH-D3A"
+      ],
+      "limit": "Different stores/checkpoints; uncertain writes require reconciliation; no complete rollback guarantee."
+    },
+    {
+      "id": "CS-08",
+      "name": "Local pre/post enforcement, terminal latch and no late disclosure",
+      "owner": "RI + COG + resource/effect owners",
+      "classification": "DOMAIN_PROFILE",
+      "evidence": [
+        "PERIPH-D2A",
+        "PERIPH-D3A",
+        "COG-WORK",
+        "RI-LIVE-DESIGN"
+      ],
+      "limit": "Local ordering only; no global lock, asynchronous cancellation or recall."
+    },
+    {
+      "id": "CS-09",
+      "name": "Bounded budgets, default deny and diagnostic minimization",
+      "owner": "Domain owner",
+      "classification": "COMMON_SEMANTIC",
+      "evidence": [
+        "RI-STORED",
+        "RI-LIVE-DESIGN",
+        "PERIPH-D2A",
+        "PERIPH-D3A",
+        "COG-WORK"
+      ],
+      "limit": "Separate per-status, stream and Work accounting; no unbounded retry or scope widening."
+    },
+    {
+      "id": "CS-10",
+      "name": "Separate provenance, identity status, access and effect",
+      "owner": "Core + EXT + CAL + EVOL + RI + COG + Somatic",
+      "classification": "COMMON_SEMANTIC",
+      "evidence": [
+        "CORE-C2C",
+        "CORE-C2D2",
+        "RI-STORED",
+        "CAL-REVIEW",
+        "COG-WORK"
+      ],
+      "limit": "Reviewed domain evidence is not permission; no conversion of status or evidence into another authority."
+    }
+  ],
+  "domains": [
+    {
+      "id": "IDENTITY_BINDING",
+      "owner": "Core-C",
+      "meaning": "Signed exact binding lane/current+retained checkpoint",
+      "non_inference": "No resource grant or proof of current holder."
+    },
+    {
+      "id": "DENY_DELIVERY",
+      "owner": "PERIPH candidate",
+      "meaning": "Cumulative deny set, receiver commit, ACK/confirmation",
+      "non_inference": "No binding status, complete remote history or Work cancellation."
+    },
+    {
+      "id": "RESOURCE_LEASE",
+      "owner": "Resource owner",
+      "meaning": "Explicit scoped purpose, consent, expiry and local fence",
+      "non_inference": "No identity issuance or physical effects."
+    },
+    {
+      "id": "EVIDENCE_INTEGRITY",
+      "owner": "RI / evidence owner",
+      "meaning": "Content commitment and availability",
+      "non_inference": "No current permission, source enrollment or qualified measurement time."
+    },
+    {
+      "id": "WORK_LIFECYCLE",
+      "owner": "COG / Core-B",
+      "meaning": "Admission, ticket, budget, cancellation/closure",
+      "non_inference": "No source release, issuer or physical effect."
+    },
+    {
+      "id": "ARTIFACT_TRUST",
+      "owner": "EXT / Registry / Manager",
+      "meaning": "Publication, provenance, admission and installation receipt",
+      "non_inference": "No runtime holder, identity or resource rights."
+    },
+    {
+      "id": "CAL_REVIEW",
+      "owner": "CAL",
+      "meaning": "Scoped signed recommendation and metrological applicability",
+      "non_inference": "No operator appointment or accepted calibration from signature alone."
+    },
+    {
+      "id": "EVOL_CONTINUITY",
+      "owner": "EVOL",
+      "meaning": "Accepted as-built applicability and continuity",
+      "non_inference": "No new Life, identity issuance or effect grant."
+    },
+    {
+      "id": "QUALIFIED_TIME",
+      "owner": "Chronograf",
+      "meaning": "Independent qualified relation/uncertainty/validity",
+      "non_inference": "No grant, observation or identity from a timestamp."
+    },
+    {
+      "id": "PHYSICAL_EFFECT",
+      "owner": "Somatic / Effect Authority",
+      "meaning": "Independent effect admission and local safety enforcement",
+      "non_inference": "No physical permission from a software lab or other domain."
+    }
+  ],
+  "gates": [
+    {
+      "id": "G-01",
+      "milestone": "Core C.2D.3–D.5",
+      "owner": "Core",
+      "required": "Authenticated current-state source, holder binding, rotation, independent witness, recovery and offline bounds",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-02",
+      "milestone": "Domain authorization",
+      "owner": "Resource authorities",
+      "required": "Actual independent principal-to-resource/purpose/consent mapping; no fixture lease",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-03",
+      "milestone": "RI D.2B / M2.1B.2",
+      "owner": "RI + IMU + Console",
+      "required": "Actual owner-paired source/release, bounded accounting, pre/post fence, silence and queue purge",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-04",
+      "milestone": "COG D.3B",
+      "owner": "COG + RI + Core",
+      "required": "Actual RI seam, all contributing evidence lifetimes, closure and no late output",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-05",
+      "milestone": "Time qualification",
+      "owner": "Chronograf",
+      "required": "Independent source/receiver/arrival relation, uncertainty and loss/reboot handling",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-06",
+      "milestone": "M2.1B.4",
+      "owner": "RI coordinates; PERIPH boundary; COG receiver",
+      "required": "Select and qualify one bounded authenticated transport, isolation, replay/partition/timeout",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-07",
+      "milestone": "Common extraction",
+      "owner": "Core + affected owners",
+      "required": "Owner disposition, reviewed APIs and versions, independent actual consumer conformance beyond fixtures, dependency compatibility",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-08",
+      "milestone": "C.4C/D/E and M2.1B.5",
+      "owner": "PERIPH + operator + domain owners",
+      "required": "Host isolation, legacy bypass closure, durable mapping, retention, recovery, deployment and independent physical gates",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-09",
+      "milestone": "Other domain adoption",
+      "owner": "CAL + EVOL + EXT/Manager + Somatic",
+      "required": "Separate appointment/approval, continuity, installation and effect owner evidence",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-10",
+      "milestone": "Peripheral lifecycle",
+      "owner": "PERIPH + IMU + Pulse + Manager",
+      "required": "Stable selector and exact artifact/entrypoint, single lifecycle owner and explicit rollback; no host activation from inventory",
+      "status": "HOLD"
+    }
+  ]
+}

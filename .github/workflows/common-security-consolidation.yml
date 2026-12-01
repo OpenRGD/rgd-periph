@@ -1,0 +1,83 @@
+name: PERIPH C.4B.2E.1 common security evidence consolidation
+on:
+  pull_request:
+    paths:
+      - 'docs/COMMON-SECURITY-CONSOLIDATION.md'
+      - 'docs/common-security-review-2026-12-01.json'
+      - 'labs/common_security/**'
+      - '.github/workflows/common-security-consolidation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 8605c834b79420a8ef20b8370d65c041d83f8d23
+          path: .upstream/core
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: bb8a48037bd309d739b66ca36132bb2e6b288b38
+          path: .upstream/ri_stored
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: d1295346378d15ea4a2f8bdc71870179bbc227c7
+          path: .upstream/ri_live
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-cognition
+          ref: 3e745b3c66698d55f0de0914ad6dfe314e90e4b3
+          path: .upstream/cog
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: b76446de294a9951b393b2e5102733c440930025
+          path: .upstream/cal
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact additive review scope
+        run: |
+          git diff --check f72c037ca4dfaf9d5fe3b06ea7b9d495ac418fe6 HEAD
+          python - <<'PY'
+          import subprocess
+          expected = {"A\t"+p for p in (".github/workflows/common-security-consolidation.yml",
+              "docs/COMMON-SECURITY-CONSOLIDATION.md",
+              "docs/common-security-review-2026-12-01.json",
+              "labs/common_security/verify.py", "labs/common_security/test_inventory.py")}
+          actual = set(subprocess.check_output(["git","diff","--name-status",
+              "f72c037ca4dfaf9d5fe3b06ea7b9d495ac418fe6","HEAD"],text=True).splitlines())
+          if actual != expected:
+              raise SystemExit("UNEXPECTED_E1_DELTA")
+          PY
+      - name: Exact source commitments and inert candidate gates
+        run: |
+          python labs/common_security/verify.py
+          python -O labs/common_security/verify.py
+          python -m unittest discover -s labs/common_security -p test_inventory.py -v
+          python -O -m unittest discover -s labs/common_security -p test_inventory.py -v
