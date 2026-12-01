@@ -324,8 +324,14 @@ class DurableFence(a.LocalFence):
             raise t.AuthorityUnavailable("revocation_generation_exhausted")
         state["generation"] += 1
 
-    def reconcile(self, deadline):
-        """Fresh challenge every time; never accept caller-supplied checkpoint."""
+    def reconcile(self, deadline, *, after_commit=None):
+        """Fresh challenge; optional trusted delivery ACK before readiness.
+
+        The callback runs under the same fence after durable commit. Failure
+        faults this process; retained denial state is not rolled back.
+        """
+        if after_commit is not None and not callable(after_commit):
+            raise RevocationError("invalid_commit_callback")
         with self._notification_guard(deadline):
             self._available = False
             if self._fault.is_set():
@@ -350,6 +356,9 @@ class DurableFence(a.LocalFence):
             self._advance_state(state)
             self.store.commit(state)
             t.remaining(deadline)
+            if after_commit is not None:
+                after_commit(deepcopy(checkpoint), deadline)
+                t.remaining(deadline)
             self._available = True
             return self.inspect()
 

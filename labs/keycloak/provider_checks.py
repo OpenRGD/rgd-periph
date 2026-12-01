@@ -343,17 +343,33 @@ def run_checks(origin, realm, scope, callback, private, pwd, seed, subject):
     project(inspect(human_access), hp, "rgd-human")
     # Revocation endpoint is exercised, not treated as proof of a complete
     # push/replay protocol or a revoked RGD grant. Report actual observation.
-    refresh = human_tokens.get("refresh_token")
-    exact(type(refresh) is str and bool(refresh), "human_refresh_token_missing")
-    response = call(human, revoke, {"client_id": "rgd-human", "token": refresh,
-                                    "token_type_hint": "refresh_token"})
-    require(response[0] == 200, "17 RFC7009 revocation endpoint acknowledges refresh token")
-    require(denied(human, token, {"client_id": "rgd-human", "grant_type": "refresh_token",
-                                 "refresh_token": refresh}), "18 revoked refresh token cannot renew")
-    after = inspect(human_access)
-    exact(type(after.get("active")) is bool, "revocation_introspection_shape")
-    print("OBSERVED access token active after refresh revocation:", after["active"],
-          "(not RGD revocation acceptance)", flush=True)
+    # A new independently issued workload token is bound to the second
+    # explicit synthetic grant. Never infer all-subject or session revocation.
+    from revocation_checks import ProviderRevocationLab
+    fresh_work = success(workload, token, work_fields)["access_token"]
+    with ProviderRevocationLab(private, inspect, project, (
+            (human_access, hp, "rgd-human", "fixture-human-grant"),
+            (fresh_work, wp, "rgd-workload", "fixture-workload-grant"))) as delivery:
+        delivery.initial()
+        refresh = human_tokens.get("refresh_token")
+        exact(type(refresh) is str and bool(refresh), "human_refresh_token_missing")
+        response = call(human, revoke, {"client_id": "rgd-human", "token": refresh,
+                                        "token_type_hint": "refresh_token"})
+        require(response[0] == 200, "17 RFC7009 revocation endpoint acknowledges refresh token")
+        require(denied(human, token, {"client_id": "rgd-human", "grant_type": "refresh_token",
+                                     "refresh_token": refresh}), "18 revoked refresh token cannot renew")
+        after = inspect(human_access)
+        exact(type(after.get("active")) is bool, "revocation_introspection_shape")
+        print("OBSERVED access token active after refresh revocation:", after["active"],
+              "(not RGD revocation acceptance)", flush=True)
+        exact(after.get("active") is False, "actual_human_inactivity_required")
+        delivery.human_inactive_lost_ack()
+        response = call(workload, revoke, {"client_id": "rgd-workload", "token": fresh_work,
+                                           "token_type_hint": "access_token"})
+        exact(response[0] == 200 and inspect(fresh_work).get("active") is False,
+              "actual_workload_inactivity_required")
+        delivery.workload_inactive_disconnected()
+        print("REVOCATION_CONFORMANCE: 6/6 actual provider-linked delivery checks PASS", flush=True)
     # Fresh code with a different TOTP counter; wrong verifier cannot redeem.
     code, verifier, _ = auth_code(private, origin, auth, callback, scope, pwd, seed,
                                   after_counter=counter)

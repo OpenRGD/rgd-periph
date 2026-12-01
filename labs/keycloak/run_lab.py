@@ -74,16 +74,16 @@ def certs(root):
             "-addext", "basicConstraints=critical,CA:TRUE",
             "-addext", "keyUsage=critical,keyCertSign,cRLSign",
             "-keyout", key, "-out", ca)
-    for name in ("server", *CLIENTS, "wrong-cert"):
+    for name in ("server", *CLIENTS, "wrong-cert", "feed-server", "feed-consumer"):
         dest = server if name == "server" else private
         certkey = dest / (name + ".key")
         csr = private / (name + ".csr")
         ext = private / (name + ".ext")
-        purpose = "serverAuth" if name == "server" else "clientAuth"
+        purpose = "serverAuth" if name in ("server", "feed-server") else "clientAuth"
         ext.write_text("basicConstraints=critical,CA:FALSE\n"
                        "keyUsage=critical,digitalSignature,keyEncipherment\n"
                        "extendedKeyUsage=" + purpose + "\n" +
-                       ("subjectAltName=DNS:localhost,IP:127.0.0.1\n" if name == "server" else ""))
+                       ("subjectAltName=DNS:localhost,IP:127.0.0.1\n" if purpose == "serverAuth" else ""))
         openssl("req", "-new", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN="+name,
                 "-keyout", certkey, "-out", csr)
         openssl("x509", "-req", "-in", csr, "-CA", ca, "-CAkey", key, "-CAcreateserial",
