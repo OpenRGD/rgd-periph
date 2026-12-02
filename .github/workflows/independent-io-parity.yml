@@ -1,0 +1,83 @@
+name: PERIPH C.4B.2E.3C.1 independent I/O parity
+on:
+  pull_request:
+    paths:
+      - 'docs/INDEPENDENT-IO-PARITY.md'
+      - 'docs/io-parity-baseline-2026-12-02.json'
+      - 'labs/independent_io/**'
+      - '.github/workflows/independent-io-parity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  characterization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    env:
+      MANAGER_CHECKOUT: ${{ github.workspace }}/.upstream/manager
+      CORE_CHECKOUT: ${{ github.workspace }}/.upstream/core
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-module-manager
+          ref: acd89eb774e0223ce82df487902918bf9f06294b
+          path: .upstream/manager
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 9c313230fd16ab660f5d191d2379494cd1f706fc
+          path: .upstream/core
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact additive scope and original pins
+        run: |
+          git diff --check f63436682dcadc9874d72a373b546570945a51ba HEAD
+          python - <<'PY'
+          import subprocess
+          expected={"A\t"+p for p in ("docs/INDEPENDENT-IO-PARITY.md", "docs/io-parity-baseline-2026-12-02.json", "labs/independent_io/parity.py", "labs/independent_io/test_parity.py", "labs/independent_io/verify.py", ".github/workflows/independent-io-parity.yml")}
+          actual=set(subprocess.check_output(["git","diff","--name-status","f63436682dcadc9874d72a373b546570945a51ba","HEAD"],text=True).splitlines())
+          if actual!=expected:
+              raise SystemExit("UNEXPECTED_E3C1_DELTA")
+          PY
+          python labs/independent_io/verify.py
+      - name: Exact original PERIPH source lab dependency lock
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          case "$MATRIX_PYTHON" in
+            3.10) lock=requirements-host.py310-linux-x86_64.lock.txt; expected=b1647a07730085b744fc2fc127ce1e7a68a54d0f ;;
+            3.12) lock=requirements-host.lock.txt; expected=e9ae4582542aa07327691ab5c4352589377c0c5b ;;
+            *) exit 2 ;;
+          esac
+          test "$(git hash-object "$lock")" = "$expected"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip check
+      - name: Actual owner I/O characterization and local socket tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python labs/independent_io/parity.py
+          python -O labs/independent_io/parity.py
+          python -m unittest discover -s labs/independent_io -p test_parity.py -v
+          python -O -m unittest discover -s labs/independent_io -p test_parity.py -v
+      - name: Retain original authenticated revocation delivery tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python -m unittest discover -s authorization_candidate/tests -p test_revocation_delivery.py -v
+          python -O -m unittest discover -s authorization_candidate/tests -p test_revocation_delivery.py -v
+          git -C .upstream/manager diff --exit-code
+          git -C .upstream/core diff --exit-code
