@@ -1,0 +1,245 @@
+{
+  "format": "periph-independent-io-parity-v1",
+  "date": "2026-12-02",
+  "maturity": "candidate",
+  "parent": "f63436682dcadc9874d72a373b546570945a51ba",
+  "trace_vector_blob": "59b16ab8910621b584e9198fffa39b710401faf4",
+  "normative": false,
+  "accepted": false,
+  "joint_signoff": false,
+  "extraction_approved": false,
+  "operational_authority": false,
+  "actuation_enabled": false,
+  "pins": {
+    "periph": "f63436682dcadc9874d72a373b546570945a51ba",
+    "manager": "acd89eb774e0223ce82df487902918bf9f06294b",
+    "core": "9c313230fd16ab660f5d191d2379494cd1f706fc",
+    "vector_blob": "59b16ab8910621b584e9198fffa39b710401faf4",
+    "sources": [
+      [
+        "periph",
+        "authorization_candidate/transport.py",
+        "c2d3de30b253bdf2387bdbb0a07555720f27a555"
+      ],
+      [
+        "periph",
+        "authorization_candidate/revocation_delivery.py",
+        "6ed17fa491674b35f562cb0d7a0108f2c9643f4b"
+      ],
+      [
+        "periph",
+        "services/peripheral-manager/host_broker.py",
+        "1f50197c5b9855e587430c21f1120d521fc2927c"
+      ],
+      [
+        "periph",
+        "authorization_candidate/tests/test_revocation_delivery.py",
+        "d6787c4b3f9308e407d47141f7f6b551a2e599da"
+      ],
+      [
+        "manager",
+        "src/rgd_module_manager/transport.py",
+        "015627147568d5be4283cb70302366c8971cade6"
+      ],
+      [
+        "manager",
+        "UPSTREAM_PINS.json",
+        "cb40f85f39ece553fdb1bc3a8c7b9bc0d690a9a5"
+      ],
+      [
+        "core",
+        "contracts/manager-service/v0.1.0/service_contract.py",
+        "e0e68fe7e6d5862e2f850cd921e077821518c2fc"
+      ],
+      [
+        "core",
+        "contracts/module-publication/v0.1.0/proposal.py",
+        "74e9484e922c5bdbac92ff59a56d1c67b5966fea"
+      ],
+      [
+        "core",
+        "contracts/module-planning/v0.1.0/planning_contract.py",
+        "fe0b14901cf18cf0a4b0926cfe1320c99141ea78"
+      ],
+      [
+        "core",
+        "contracts/release-admission/v0.1.0/catalog_contract.py",
+        "2c2e7857f26bc0f77797dabf0434afa1664367cd"
+      ],
+      [
+        "core",
+        "contracts/release-ledger/v0.1.0/ledger_contract.py",
+        "d62fea74b38845d5417b01dc5d4c8fbf655414ab"
+      ]
+    ]
+  },
+  "raw_read_profiles": [
+    "PERIPH_DENY_EXACT",
+    "MANAGER_EXACT"
+  ],
+  "raw_read_expected": {
+    "PASS": [
+      "IO-01",
+      "IO-02",
+      "IO-03",
+      "IO-08",
+      "IO-10",
+      "IO-11",
+      "IO-12",
+      "IO-13",
+      "IO-17",
+      "IO-32",
+      "IO-33"
+    ],
+    "FAIL": [
+      "IO-04",
+      "IO-06",
+      "IO-14",
+      "IO-15",
+      "IO-16",
+      "IO-18",
+      "IO-19"
+    ],
+    "UNSUPPORTED": [
+      "IO-05",
+      "IO-07",
+      "IO-09",
+      "IO-20",
+      "IO-21",
+      "IO-22",
+      "IO-23",
+      "IO-24",
+      "IO-25",
+      "IO-26",
+      "IO-27",
+      "IO-28",
+      "IO-29",
+      "IO-30",
+      "IO-31",
+      "IO-34"
+    ]
+  },
+  "send_profiles": [
+    "PERIPH_REVIEW",
+    "PERIPH_DENY",
+    "PERIPH_HOST",
+    "MANAGER_READ"
+  ],
+  "send_expected": {
+    "PERIPH_REVIEW": {
+      "PASS": [
+        "SEND-01",
+        "SEND-02",
+        "SEND-05",
+        "SEND-06",
+        "SEND-07"
+      ],
+      "FAIL": [
+        "SEND-03",
+        "SEND-04"
+      ],
+      "UNOBSERVABLE": [
+        "SEND-08"
+      ]
+    },
+    "PERIPH_DENY": {
+      "PASS": [
+        "SEND-01",
+        "SEND-02",
+        "SEND-03",
+        "SEND-04",
+        "SEND-05",
+        "SEND-06",
+        "SEND-07"
+      ],
+      "FAIL": [],
+      "UNOBSERVABLE": [
+        "SEND-08"
+      ]
+    },
+    "PERIPH_HOST": {
+      "PASS": [
+        "SEND-01",
+        "SEND-02",
+        "SEND-05",
+        "SEND-06",
+        "SEND-07"
+      ],
+      "FAIL": [
+        "SEND-03",
+        "SEND-04"
+      ],
+      "UNOBSERVABLE": [
+        "SEND-08"
+      ]
+    },
+    "MANAGER_READ": {
+      "PASS": [
+        "SEND-01",
+        "SEND-02",
+        "SEND-05",
+        "SEND-06",
+        "SEND-07"
+      ],
+      "FAIL": [
+        "SEND-03",
+        "SEND-04"
+      ],
+      "UNOBSERVABLE": [
+        "SEND-08"
+      ]
+    }
+  },
+  "leaf_status": [
+    {
+      "id": "LEAF-IO",
+      "status": "HOLD"
+    },
+    {
+      "id": "LEAF-FILE",
+      "status": "HOLD"
+    }
+  ],
+  "retained_gates": [
+    {
+      "id": "G-01",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-02",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-03",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-04",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-05",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-06",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-07",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-08",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-09",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-10",
+      "status": "HOLD"
+    }
+  ]
+}
