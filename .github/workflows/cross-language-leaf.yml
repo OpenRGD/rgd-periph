@@ -1,0 +1,83 @@
+name: PERIPH C.4B.2E.3C.3 cross-language trace conformance
+on:
+  pull_request:
+    paths:
+      - 'docs/CROSS-LANGUAGE-LEAF-CONFORMANCE.md'
+      - 'docs/cross-language-leaf-vectors-2026-12-06.json'
+      - 'labs/cross_language/**'
+      - '.github/workflows/cross-language-leaf.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable-traces:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      RGD_PORTABLE_ROOT: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact source and additive scope
+        run: |
+          test "$(git rev-parse HEAD^)" = 6950697e5f1cc785800db2f5d82b4d5036e358a8
+          git diff --check 6950697e5f1cc785800db2f5d82b4d5036e358a8 HEAD
+          python - <<'PY'
+          import subprocess,json
+          expected={"A\t"+p for p in ("docs/CROSS-LANGUAGE-LEAF-CONFORMANCE.md", "docs/cross-language-leaf-vectors-2026-12-06.json", "labs/cross_language/portable_leaf_vectors.rs", "labs/cross_language/compare.py", ".github/workflows/cross-language-leaf.yml")}
+          actual=set(subprocess.check_output(["git","diff","--name-status","6950697e5f1cc785800db2f5d82b4d5036e358a8","HEAD"],text=True).splitlines())
+          if actual!=expected:
+              raise SystemExit("UNEXPECTED_E3C3_DELTA")
+          pins={
+              "docs/portable-leaf-vectors-2026-12-01.json":"59b16ab8910621b584e9198fffa39b710401faf4",
+              "labs/portable_security/oracle.py":"8596310603925437741fcccd322cd6a4d8cd6ac1",
+              "labs/portable_security/verify.py":"0c9f8921521b3edc3ae4b6998a3477d25fa78c88",
+              "docs/io-parity-baseline-2026-12-02.json":"7c79730abb392141555dfeb0835bd97ef58be5fc",
+              "docs/file-parity-baseline-2026-12-06.json":"84a9958a06fd27d0881b9841bb8a9930b4cf320b",
+              "Cargo.lock":"490ee3d4b893d7220894a09be0f2ea5a0877faca",
+              "Cargo.toml":"df771ad53238e7db17963f7d88872af3f3aaf3f6",
+              "crates/periph-core/Cargo.toml":"838b9844b73f5396e6661cbc104b27f4c36204fa",
+              "rust-toolchain.toml":"5b164bc57eaa850a736fa13020c2d96229d9ea5f"
+          }
+          for path,blob in pins.items():
+              if subprocess.check_output(["git","hash-object",path],text=True).strip()!=blob:
+                  raise SystemExit("PIN_MISMATCH:"+path)
+          for path in list(pins)[:1]+list(pins)[3:5]:
+              d=json.load(open(path))
+              if d["leaf_status"]!=[{"id":"LEAF-IO","status":"HOLD"},{"id":"LEAF-FILE","status":"HOLD"}] or d["retained_gates"]!=[{"id":f"G-{i:02}","status":"HOLD"} for i in range(1,11)]:
+                  raise SystemExit("GATE_CHANGED")
+          PY
+      - name: Isolated locked Rust test workspace
+        run: |
+          cd "$RUNNER_TEMP"
+          rustup toolchain install 1.100.0 --profile minimal
+          rustc +1.100.0 --version
+          mkdir -p "$RUNNER_TEMP/leaf-workspace"
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -xf - -C "$RUNNER_TEMP/leaf-workspace"
+          cp "$GITHUB_WORKSPACE/labs/cross_language/portable_leaf_vectors.rs" "$RUNNER_TEMP/leaf-workspace/crates/periph-core/tests/portable_leaf_vectors.rs"
+      - name: Actual Rust debug and release classifications
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          cargo +1.100.0 test --locked --manifest-path "$RUNNER_TEMP/leaf-workspace/Cargo.toml" --test portable_leaf_vectors -- --nocapture --test-threads=1 | tee "$RUNNER_TEMP/rust-debug.log"
+          cargo +1.100.0 test --release --locked --manifest-path "$RUNNER_TEMP/leaf-workspace/Cargo.toml" --test portable_leaf_vectors -- --nocapture --test-threads=1 | tee "$RUNNER_TEMP/rust-release.log"
+      - name: Original Python oracle and exact independent result comparison
+        run: |
+          python labs/cross_language/compare.py "$RUNNER_TEMP/rust-debug.log"
+          python -O labs/cross_language/compare.py "$RUNNER_TEMP/rust-release.log"
+          python labs/cross_language/compare.py --guards
+          python -O labs/cross_language/compare.py --guards
+          python -m unittest discover -s labs/portable_security -p test_vectors.py -v
+          python -O -m unittest discover -s labs/portable_security -p test_vectors.py -v
+          git diff --exit-code
