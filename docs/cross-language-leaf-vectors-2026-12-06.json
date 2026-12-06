@@ -1,0 +1,520 @@
+{
+  "format": "periph-cross-language-supplement-v1",
+  "maturity": "candidate",
+  "trace_only": true,
+  "extraction_approved": false,
+  "operational_authority": false,
+  "cases": [
+    {
+      "id": "XL-01",
+      "title": "Exact tick separation above binary64 safe integer",
+      "kind": "IO",
+      "request": {
+        "operation": "READ",
+        "size": 1,
+        "limit": 8,
+        "start_ns": "9007199254740992",
+        "deadline_ns": "9007199254740994",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "9007199254740992",
+          "after_ns": "9007199254740993",
+          "event": "PROGRESS",
+          "value": "ff"
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "confirmed": 1,
+        "attempts": 1,
+        "data_hex": "ff",
+        "stream_effect": "LOCAL_READ_COMPLETE",
+        "connection_disposition": "OWNER_FRAMING_REQUIRED"
+      }
+    },
+    {
+      "id": "XL-02",
+      "title": "Exclusive deadline above binary64 safe integer",
+      "kind": "IO",
+      "request": {
+        "operation": "READ",
+        "size": 1,
+        "limit": 8,
+        "start_ns": "9007199254740992",
+        "deadline_ns": "9007199254740993",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "9007199254740992",
+          "after_ns": "9007199254740993",
+          "event": "PROGRESS",
+          "value": "ff"
+        }
+      ],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 1,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "XL-03",
+      "title": "Last signed-63 tick is a valid exclusive boundary",
+      "kind": "IO",
+      "request": {
+        "operation": "READ",
+        "size": 1,
+        "limit": 8,
+        "start_ns": "9223372036854775807",
+        "deadline_ns": "9223372036854775807",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "XL-04",
+      "title": "Fractional requested byte count refused",
+      "kind": "IO",
+      "request": {
+        "operation": "READ",
+        "size": 1.5,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "INVALID_INPUT",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "XL-05",
+      "title": "Negative decimal tick is not a valid clock",
+      "kind": "IO",
+      "request": {
+        "operation": "READ",
+        "size": 1,
+        "limit": 8,
+        "start_ns": "-1",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "CLOCK_INVALID",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "XL-06",
+      "title": "Boolean progress is not a write count",
+      "kind": "IO",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": true
+        }
+      ],
+      "expected": {
+        "status": "IO_CONTRACT",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "XL-07",
+      "title": "Post-call deadline supersedes reported I/O error",
+      "kind": "IO",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "200",
+          "event": "ERROR",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "XL-08",
+      "title": "Clock regression supersedes interrupted result",
+      "kind": "IO",
+      "request": {
+        "operation": "READ",
+        "size": 1,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "110",
+          "after_ns": "109",
+          "event": "INTERRUPTED",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "CLOCK_INVALID",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "XL-09",
+      "title": "Terminal error must not be followed by extra operations",
+      "kind": "IO",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "ERROR",
+          "value": null
+        },
+        {
+          "before_ns": "102",
+          "after_ns": "103",
+          "event": "PROGRESS",
+          "value": 4
+        }
+      ],
+      "expected": {
+        "error": "EXTRA_STEPS"
+      }
+    },
+    {
+      "id": "XL-10",
+      "title": "Missing key must not be implicitly defaulted",
+      "kind": "IO",
+      "request": {
+        "operation": "READ",
+        "size": 1,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "error": "SHAPE"
+      }
+    },
+    {
+      "id": "XL-11",
+      "title": "Fractional file write count is invalid",
+      "kind": "FILE",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 1.5
+        }
+      ],
+      "expected": {
+        "status": "STAGE_WRITE_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_STAGE_REVIEW",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "XL-12",
+      "title": "Nonboolean trusted preflight cannot admit",
+      "kind": "FILE",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": 1
+      },
+      "steps": [],
+      "expected": {
+        "status": "PREFLIGHT_DENIED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "NONE",
+        "local_sync_receipt": false,
+        "recovery": "NO_EFFECT_FROM_LEAF"
+      }
+    },
+    {
+      "id": "XL-13",
+      "title": "Do not clean stage after ambiguous replace",
+      "kind": "FILE",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "ERROR",
+          "count": null
+        },
+        {
+          "phase": "CLEANUP",
+          "event": "OK",
+          "count": null
+        }
+      ],
+      "expected": {
+        "error": "EXTRA_STEPS"
+      }
+    },
+    {
+      "id": "XL-14",
+      "title": "Directory sync cannot precede atomic replace",
+      "kind": "FILE",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "DIR_SYNC",
+          "event": "OK",
+          "count": null
+        }
+      ],
+      "expected": {
+        "error": "PHASE_ORDER"
+      }
+    },
+    {
+      "id": "XL-15",
+      "title": "Primary write error retained despite cleanup failure",
+      "kind": "FILE",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "ERROR",
+          "count": null
+        },
+        {
+          "phase": "CLEANUP",
+          "event": "ERROR",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "STAGE_WRITE_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_STAGE_REVIEW",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "XL-16",
+      "title": "No result after successful local sync and caller loss",
+      "kind": "FILE",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "DIR_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "RETURN",
+          "event": "CRASH",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "NO_RESULT",
+        "target": "LOCAL_SYNCED",
+        "stage": "CONSUMED",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    }
+  ]
+}
