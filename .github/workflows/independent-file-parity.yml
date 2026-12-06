@@ -1,0 +1,103 @@
+name: PERIPH C.4B.2E.3C.2 independent persistence parity
+on:
+  pull_request:
+    paths:
+      - 'docs/INDEPENDENT-PERSISTENCE-PARITY.md'
+      - 'docs/file-parity-baseline-2026-12-06.json'
+      - 'labs/independent_file/**'
+      - '.github/workflows/independent-file-parity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  characterization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    env:
+      CORE_CHECKOUT: ${{ github.workspace }}/.upstream/core
+      CORE_B_CHECKOUT: ${{ github.workspace }}/.upstream/core-b
+      HISTORICAL_PERIPH_CHECKOUT: ${{ github.workspace }}/.upstream/periph-historical
+      CORE_B_SCHEMA: ${{ github.workspace }}/.upstream/core-b/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 1128bbf6b3b6c0b6a3959ee70b2b7a1af96f0289
+          path: .upstream/core
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
+          path: .upstream/core-b
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: a17c841a21755aa3c72fc8a4d3137937b52137c8
+          path: .upstream/periph-historical
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact additive scope and original pins
+        run: |
+          git diff --check 1dfb9aee11aaacf57a5f397896b1cf61c56b54e1 HEAD
+          python - <<'PY'
+          import subprocess
+          expected={"A\t"+p for p in ("docs/INDEPENDENT-PERSISTENCE-PARITY.md", "docs/file-parity-baseline-2026-12-06.json", "labs/independent_file/parity.py", "labs/independent_file/test_parity.py", "labs/independent_file/verify.py", ".github/workflows/independent-file-parity.yml")}
+          actual=set(subprocess.check_output(["git","diff","--name-status","1dfb9aee11aaacf57a5f397896b1cf61c56b54e1","HEAD"],text=True).splitlines())
+          if actual!=expected:
+              raise SystemExit("UNEXPECTED_E3C2_DELTA")
+          PY
+          python labs/independent_file/verify.py
+      - name: Exact PERIPH locks and existing Core DSSE lab profile
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          case "$MATRIX_PYTHON" in
+            3.10) lock=requirements-host.py310-linux-x86_64.lock.txt; expected=b1647a07730085b744fc2fc127ce1e7a68a54d0f ;;
+            3.12) lock=requirements-host.lock.txt; expected=e9ae4582542aa07327691ab5c4352589377c0c5b ;;
+            *) exit 2 ;;
+          esac
+          test "$(git hash-object "$lock")" = "$expected"
+          test "$(git hash-object "$HISTORICAL_PERIPH_CHECKOUT/$lock")" = "$expected"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip install 'securesystemslib[crypto]==1.6.0'
+          python -m pip check
+      - name: Actual original file characterization and owner process exits
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python labs/independent_file/parity.py
+          python -O labs/independent_file/parity.py
+          python -m unittest discover -s labs/independent_file -p test_parity.py -v
+          python -O -m unittest discover -s labs/independent_file -p test_parity.py -v
+      - name: Retain original PERIPH durable revocation and delivery
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python -m unittest discover -s authorization_candidate/tests -p test_durable_revocation.py -v
+          python -O -m unittest discover -s authorization_candidate/tests -p test_durable_revocation.py -v
+          python -m unittest discover -s authorization_candidate/tests -p test_revocation_delivery.py -v
+          python -O -m unittest discover -s authorization_candidate/tests -p test_revocation_delivery.py -v
+      - name: Retain actual Core persistence owner methods
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph-historical
+        run: |
+          cd "$CORE_CHECKOUT"
+          for name in durable-trust-state durable-witness-registration witness-checkpoint-ledger; do
+            python "contracts/identity/$name/v0.1.0/conformance.py"
+            python -O "contracts/identity/$name/v0.1.0/conformance.py"
+          done
+          git diff --exit-code
