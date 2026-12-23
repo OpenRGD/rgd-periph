@@ -129,24 +129,22 @@ class FeedStore:
         path = Path(path).absolute()
         path.mkdir(mode=0o700)
         fd = v.directory(path)
-        try:
-            lock = os.open(v.LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                           0o600, dir_fd=fd)
-            try:
+        with v._owned_fd(fd):
+            lock = os.open(v.LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd)
+            with v._owned_fd(lock):
                 os.fchmod(lock, 0o600)
+                inode = v.private(lock)
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 os.fsync(lock)
+                def check():
+                    v._check_owner(path, fd, lock, inode, error=DeliveryError, prefix="feed")
                 v.atomic(fd, {"version": FEED_VERSION, "binding": bound,
-                              "entries": [], "acked": 0, "blocked": False})
+                              "entries": [], "acked": 0, "blocked": False},
+                         previous=None, owner_check=check)
                 parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-                try:
+                with v._owned_fd(parent):
                     os.fsync(parent)
-                finally:
-                    os.close(parent)
-            finally:
-                os.close(lock)
-        finally:
-            os.close(fd)
+                check()
 
     def __init__(self, path, binding):
         binding.record()
@@ -169,16 +167,8 @@ class FeedStore:
             raise
 
     def _check_path(self):
-        now, opened = self.path.lstat(), os.fstat(self._dir)
-        if ((now.st_dev, now.st_ino) != (opened.st_dev, opened.st_ino)
-                or now.st_uid != os.getuid() or stat.S_IMODE(now.st_mode) != 0o700):
-            raise DeliveryError("feed_directory_changed")
-        fd = os.open(v.LOCK, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self._dir)
-        try:
-            if v.private(fd) != self._lock_inode:
-                raise DeliveryError("feed_lock_changed")
-        finally:
-            os.close(fd)
+        v._check_owner(self.path, self._dir, self._lock, self._lock_inode,
+                       error=DeliveryError, prefix="feed")
 
     def _validate(self, state):
         if (type(state) is not dict or set(state) != {"version", "binding", "entries", "acked", "blocked"}
@@ -241,14 +231,17 @@ class FeedStore:
 
     def _commit(self, next_state):
         try:
+            next_state = deepcopy(next_state)
             self._validate(next_state)
             old = self._state
             if (next_state["entries"][:len(old["entries"])] != old["entries"]
                     or next_state["acked"] < old["acked"]
                     or (old["blocked"] and not next_state["blocked"])):
                 raise DeliveryError("feed_state_regression")
-            v.atomic(self._dir, next_state)
-            self._state = deepcopy(next_state)
+            v.atomic(self._dir, next_state, previous=old, owner_check=self._check_path)
+            if self._read() != next_state:
+                raise DeliveryError("feed_commit_readback")
+            self._state = next_state
         except BaseException:
             self.healthy = False
             raise

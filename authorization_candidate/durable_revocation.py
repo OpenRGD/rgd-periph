@@ -4,6 +4,7 @@ No issuer, wire credentials, production daemon, host operations or reset API.
 A trusted external adapter must freshly verify the cumulative checkpoint.
 Local persistence detects inconsistency, not hostile owner/whole-state rollback.
 """
+from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
 import fcntl
@@ -118,12 +119,34 @@ def validate_checkpoint(checkpoint, binding):
     return checkpoint
 
 
-def private(fd):
-    info = os.fstat(fd)
+def _private_identity(info):
     if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
             or stat.S_IMODE(info.st_mode) != 0o600 or info.st_nlink != 1):
         raise RevocationError("unsafe_revocation_file")
     return info.st_dev, info.st_ino
+
+
+def private(fd):
+    return _private_identity(os.fstat(fd))
+
+
+def _named_identity(dirfd, name):
+    return _private_identity(os.stat(name, dir_fd=dirfd, follow_symlinks=False))
+
+
+@contextmanager
+def _owned_fd(fd):
+    """Close exactly once; a secondary close failure cannot hide the first error."""
+    try:
+        yield fd
+    except BaseException as primary:
+        try:
+            os.close(fd)
+        except BaseException:
+            primary.cleanup_failed = True
+        raise
+    else:
+        os.close(fd)
 
 
 def directory(path):
@@ -133,30 +156,137 @@ def directory(path):
         if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
             raise RevocationError("unsafe_revocation_directory")
         return fd
-    except BaseException:
-        os.close(fd)
+    except BaseException as primary:
+        try:
+            os.close(fd)
+        except BaseException:
+            primary.cleanup_failed = True
         raise
 
 
-def atomic(dirfd, data):
-    blob = canonical({"payload": data, "sha256": digest(data)}).encode("ascii") + b"\n"
-    if len(blob) > MAX_BYTES:
+def _check_owner(path, dirfd, lockfd, lock_inode, *, error=RevocationError, prefix="revocation"):
+    """Revalidate the original owner directory and held lock descriptor.
+
+    The caller holds its exclusive flock throughout the operation. This is a
+    cooperating same-UID owner model, not protection against hostile writers.
+    Never reacquire a lost lock or trust a newly substituted lock file.
+    """
+    now, opened = path.lstat(), os.fstat(dirfd)
+    if (not stat.S_ISDIR(now.st_mode) or not stat.S_ISDIR(opened.st_mode)
+            or (now.st_dev, now.st_ino) != (opened.st_dev, opened.st_ino)
+            or now.st_uid != os.getuid() or opened.st_uid != os.getuid()
+            or stat.S_IMODE(now.st_mode) != 0o700 or stat.S_IMODE(opened.st_mode) != 0o700):
+        raise error(prefix + "_directory_changed")
+    if private(lockfd) != lock_inode or _named_identity(dirfd, LOCK) != lock_inode:
+        raise error(prefix + "_lock_changed")
+
+
+def _envelope(data):
+    raw = canonical({"payload": data, "sha256": digest(data)}).encode("ascii") + b"\n"
+    if len(raw) > MAX_BYTES:
         raise RevocationError("revocation_size_limit")
-    name = ".pending-" + secrets.token_hex(16)
-    fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=dirfd)
-    try:
-        with os.fdopen(fd, "wb") as stream:
-            os.fchmod(stream.fileno(), 0o600)
-            stream.write(blob)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(name, STATE, src_dir_fd=dirfd, dst_dir_fd=dirfd)
-        os.fsync(dirfd)
-    finally:
+    return raw
+
+
+def _exact_fd(fd, expected, identity):
+    # Check bytes, not just the count returned by the writer or file size.
+    if private(fd) != identity or os.fstat(fd).st_size != len(expected):
+        raise RevocationError("revocation_readback_mismatch")
+    if os.lseek(fd, 0, os.SEEK_SET) != 0:
+        raise RevocationError("revocation_readback_seek")
+    result = bytearray()
+    while len(result) <= len(expected):
+        count = min(8192, len(expected) + 1 - len(result))
+        chunk = os.read(fd, count)
+        if type(chunk) is not bytes or len(chunk) > count:
+            raise RevocationError("revocation_readback_progress")
+        if not chunk:
+            break
+        result.extend(chunk)
+    if bytes(result) != expected or private(fd) != identity or os.fstat(fd).st_size != len(expected):
+        raise RevocationError("revocation_readback_mismatch")
+
+
+def _exact_named(dirfd, name, expected, identity=None):
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dirfd)
+    with _owned_fd(fd):
+        observed = private(fd)
+        if identity is not None and observed != identity:
+            raise RevocationError("revocation_file_identity_changed")
+        _exact_fd(fd, expected, observed)
+    if _named_identity(dirfd, name) != observed:
+        raise RevocationError("revocation_file_identity_changed")
+    return observed
+
+
+def _prior_target(dirfd, previous, identity=None):
+    if previous is None:
         try:
-            os.unlink(name, dir_fd=dirfd)
+            os.stat(STATE, dir_fd=dirfd, follow_symlinks=False)
         except FileNotFoundError:
-            pass
+            return None
+        raise RevocationError("revocation_creation_target_exists")
+    return _exact_named(dirfd, STATE, previous, identity)
+
+
+def atomic(dirfd, data, *, previous, owner_check):
+    """Private native-envelope writer, full-write-or-fail (source lab only).
+
+    previous is the owner's retained native state, or None for creation, not
+    an independent external anti-rollback reference. The caller holds the
+    existing lock. No generic bytes API, retry, reset or staging adoption.
+    """
+    phase = "PREFLIGHT"
+    outcome = "UNCHANGED_BY_OPERATION"
+    try:
+        if not callable(owner_check):
+            raise RevocationError("revocation_owner_check_required")
+        blob = _envelope(data)
+        prior = None if previous is None else _envelope(previous)
+        owner_check()
+        old_identity = _prior_target(dirfd, prior)
+        phase = "CREATE"
+        name = ".pending-" + secrets.token_hex(16)
+        fd = os.open(name, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=dirfd)
+        with _owned_fd(fd):
+            phase = "CHECK"
+            os.fchmod(fd, 0o600)
+            identity = private(fd)
+            if _named_identity(dirfd, name) != identity:
+                raise RevocationError("revocation_stage_identity_changed")
+            phase = "WRITE"
+            progress = os.write(fd, blob)
+            # One checked unbuffered write; do not loop/replay a short write.
+            if type(progress) is not int or progress != len(blob):
+                raise RevocationError("revocation_write_progress")
+            phase = "FILE_SYNC"
+            os.fsync(fd)
+            phase = "STAGE_READBACK"
+            _exact_fd(fd, blob, identity)
+            phase = "STAGE_CLOSE"
+        phase = "PRE_REPLACE"
+        owner_check()
+        _prior_target(dirfd, prior, old_identity)
+        # Re-read the same private staging name and exact bytes after close.
+        _exact_named(dirfd, name, blob, identity)
+        owner_check()
+        phase = "REPLACE"
+        outcome = "REPLACE_OUTCOME_UNKNOWN"
+        os.replace(name, STATE, src_dir_fd=dirfd, dst_dir_fd=dirfd)
+        phase = "DIR_SYNC"
+        outcome = "REPLACED_DURABILITY_UNKNOWN"
+        os.fsync(dirfd)
+        phase = "TARGET_READBACK"
+        outcome = "LOCAL_SYNCED_UNVERIFIED"
+        _exact_named(dirfd, STATE, blob, identity)
+        owner_check()
+    except BaseException as primary:
+        # Private diagnostic only. Never mask the error, imply receipt,
+        # infer rollback, unlink a potentially substituted name or retry.
+        primary.persistence_phase = phase
+        primary.persistence_outcome = outcome
+        raise
+    # Successful replace consumed the stage. Failed stages remain for review.
 
 
 class RevocationStore:
@@ -167,23 +297,22 @@ class RevocationStore:
         path = Path(path).absolute()
         path.mkdir(mode=0o700)
         fd = directory(path)
-        try:
+        with _owned_fd(fd):
             lock = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd)
-            try:
+            with _owned_fd(lock):
                 os.fchmod(lock, 0o600)
+                inode = private(lock)
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 os.fsync(lock)
+                def check():
+                    _check_owner(path, fd, lock, inode)
                 atomic(fd, {"version": VERSION, "binding": bound, "generation": 0,
-                            "checkpoint": None, "revoked": [], "pending": False, "blocked": False})
+                            "checkpoint": None, "revoked": [], "pending": False, "blocked": False},
+                         previous=None, owner_check=check)
                 parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-                try:
+                with _owned_fd(parent):
                     os.fsync(parent)
-                finally:
-                    os.close(parent)
-            finally:
-                os.close(lock)
-        finally:
-            os.close(fd)
+                check()
 
     def __init__(self, path, binding):
         binding.record()
@@ -205,16 +334,7 @@ class RevocationStore:
             raise
 
     def _check_path(self):
-        now, opened = self.path.lstat(), os.fstat(self._dir)
-        if ((now.st_dev, now.st_ino) != (opened.st_dev, opened.st_ino)
-                or now.st_uid != os.getuid() or stat.S_IMODE(now.st_mode) != 0o700):
-            raise RevocationError("revocation_directory_changed")
-        lock = os.open(LOCK, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self._dir)
-        try:
-            if private(lock) != self._lock_inode:
-                raise RevocationError("revocation_lock_changed")
-        finally:
-            os.close(lock)
+        _check_owner(self.path, self._dir, self._lock, self._lock_inode)
 
     def _validate(self, state):
         if (type(state) is not dict or set(state) != {"version", "binding", "generation", "checkpoint",
@@ -270,6 +390,7 @@ class RevocationStore:
     def commit(self, state):
         try:
             self.snapshot()
+            state = deepcopy(state)
             self._validate(state)
             # No removal or generation rollback even through the trusted store API.
             prior = self._state
@@ -282,8 +403,10 @@ class RevocationStore:
                     or (new["sequence"] == old["sequence"] and new != old)
                     or (prior["pending"] and not state["pending"] and new["sequence"] <= old["sequence"])):
                 raise RevocationError("revocation_checkpoint_regression")
-            atomic(self._dir, state)
-            self._state = deepcopy(state)
+            atomic(self._dir, state, previous=prior, owner_check=self._check_path)
+            if self._read() != state:
+                raise RevocationError("revocation_commit_readback")
+            self._state = state
         except BaseException:
             self.healthy = False
             raise
