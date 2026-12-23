@@ -239,9 +239,9 @@ class RevocationState(unittest.TestCase):
             store, fence = self.opened()
             self.reader.cp = checkpoint(self.binding, 1)
             fence.reconcile(deadline())
-            def fail(fd, state):
+            def fail(fd, state, **owner_context):
                 if after:
-                    original(fd, state)
+                    original(fd, state, **owner_context)
                 raise OSError("fixture_write_failure")
             with patch.object(v, "atomic", side_effect=fail):
                 with self.assertRaises(OSError):
