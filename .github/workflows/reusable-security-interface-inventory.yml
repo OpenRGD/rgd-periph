@@ -1,4 +1,4 @@
-name: PERIPH C.4B.2E.3A reusable interface inventory
+name: PERIPH C.4B.2E.3A reusable interface inventory (historical exact-pin replay)
 on:
   pull_request:
     paths:
@@ -20,7 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Frozen milestone checkout; integrated source parity is checked separately.
+          ref: c6080c99a9c518b3372af966e91f17078bf49c5b
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

@@ -1,4 +1,4 @@
-name: PERIPH C.4B.2D.1 Core identity reconciliation
+name: PERIPH C.4B.2D.1 Core identity reconciliation (historical exact-pin replay)
 on:
   pull_request:
     paths:
@@ -21,7 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Frozen milestone checkout; integrated source parity is checked separately.
+          ref: 47a27ab139922fe3dac774e8312cffa1a72a9f66
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

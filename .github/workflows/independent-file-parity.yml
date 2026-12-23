@@ -1,4 +1,4 @@
-name: PERIPH C.4B.2E.3C.2 independent persistence parity
+name: PERIPH C.4B.2E.3C.2 independent persistence parity (historical exact-pin replay)
 on:
   pull_request:
     paths:
@@ -26,7 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Frozen milestone checkout; integrated source parity is checked separately.
+          ref: 6950697e5f1cc785800db2f5d82b4d5036e358a8
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

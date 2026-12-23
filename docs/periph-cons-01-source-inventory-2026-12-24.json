@@ -1,0 +1,267 @@
+{
+  "format": "periph-source-consolidation-v1",
+  "date": "2026-12-24",
+  "maturity": "candidate",
+  "base": "a36c2d7c42b0bb3f4b2e4c78b42b999be0fac6cd",
+  "tip": "bc898bf45f85ba5d77b0e0d9c34dff777a6f48e3",
+  "base_blob_count": 50,
+  "tip_blob_count": 156,
+  "historical_commits": 30,
+  "historical_runs_observed_success": 33,
+  "stages": [
+    {
+      "pr": 3,
+      "scope": "Authorization/identity/revocation & Core D.1",
+      "head": "47a27ab139922fe3dac774e8312cffa1a72a9f66",
+      "base": "a36c2d7c42b0bb3f4b2e4c78b42b999be0fac6cd",
+      "workflow": ".github/workflows/core-identity-reconciliation.yml",
+      "historical_runs": [
+        46704812194,
+        46704812216,
+        46704812361,
+        46704812142,
+        46704812158,
+        46704802946
+      ],
+      "workflow_blob": "27c7fd5f857f092abb7e5183049391bfe6558855"
+    },
+    {
+      "pr": 4,
+      "scope": "RI stored release",
+      "head": "f0ab5bb7edfb28c463879af02eeade53e5ba9baa",
+      "base": "47a27ab139922fe3dac774e8312cffa1a72a9f66",
+      "workflow": ".github/workflows/ri-release-conformance.yml",
+      "historical_runs": [
+        46706062269,
+        46706062300,
+        46706047215
+      ],
+      "workflow_blob": "55c7f0d98efc02eb2b6f00b12abe921a2d7d76bc"
+    },
+    {
+      "pr": 5,
+      "scope": "COG Work",
+      "head": "f72c037ca4dfaf9d5fe3b06ea7b9d495ac418fe6",
+      "base": "f0ab5bb7edfb28c463879af02eeade53e5ba9baa",
+      "workflow": ".github/workflows/cog-work-conformance.yml",
+      "historical_runs": [
+        46710051542,
+        46710051599,
+        46710039577
+      ],
+      "workflow_blob": "f2f350767d7f0441a46d4313454348b505f77072"
+    },
+    {
+      "pr": 6,
+      "scope": "E.1 Common security",
+      "head": "c4bdb8a16a8e48583a3aff606ac598b9332bc075",
+      "base": "f72c037ca4dfaf9d5fe3b06ea7b9d495ac418fe6",
+      "workflow": ".github/workflows/common-security-consolidation.yml",
+      "historical_runs": [
+        46714153138,
+        46714152889,
+        46714137164
+      ],
+      "workflow_blob": "8157381c85872e67275d5deca657e03a1e444a6d"
+    },
+    {
+      "pr": 7,
+      "scope": "E.2 Cross-owner review",
+      "head": "fbc8b2f70b006e9a75f0742b6a64c6e49dc43e2c",
+      "base": "c4bdb8a16a8e48583a3aff606ac598b9332bc075",
+      "workflow": ".github/workflows/cross-owner-security-reconciliation.yml",
+      "historical_runs": [
+        46761935650,
+        46761935642,
+        46761922750
+      ],
+      "workflow_blob": "3f25a5eb19cbf9cba545c9232baacd08ab89f852"
+    },
+    {
+      "pr": 8,
+      "scope": "E.3A Interface inventory",
+      "head": "c6080c99a9c518b3372af966e91f17078bf49c5b",
+      "base": "fbc8b2f70b006e9a75f0742b6a64c6e49dc43e2c",
+      "workflow": ".github/workflows/reusable-security-interface-inventory.yml",
+      "historical_runs": [
+        46763383263,
+        46763383244,
+        46763372791
+      ],
+      "workflow_blob": "f7d3e8da48a5f06fed5645b8a25f869785545f07"
+    },
+    {
+      "pr": 9,
+      "scope": "E.3B Portable design",
+      "head": "f63436682dcadc9874d72a373b546570945a51ba",
+      "base": "c6080c99a9c518b3372af966e91f17078bf49c5b",
+      "workflow": ".github/workflows/portable-security-vectors.yml",
+      "historical_runs": [
+        46765072176,
+        46765072135,
+        46765063008
+      ],
+      "workflow_blob": "7aed3d58d13c79de7fe99f954f763f961fbc9325"
+    },
+    {
+      "pr": 10,
+      "scope": "E.3C.1 I/O characterization",
+      "head": "1dfb9aee11aaacf57a5f397896b1cf61c56b54e1",
+      "base": "f63436682dcadc9874d72a373b546570945a51ba",
+      "workflow": ".github/workflows/independent-io-parity.yml",
+      "historical_runs": [
+        46920816294,
+        46920816091,
+        46920798156
+      ],
+      "workflow_blob": "e0167678ea9c1a83b3ab1db86abbd4bb45415b0e"
+    },
+    {
+      "pr": 11,
+      "scope": "E.3C.2 Persistence characterization",
+      "head": "6950697e5f1cc785800db2f5d82b4d5036e358a8",
+      "base": "1dfb9aee11aaacf57a5f397896b1cf61c56b54e1",
+      "workflow": ".github/workflows/independent-file-parity.yml",
+      "historical_runs": [
+        47645704002,
+        47645703911,
+        47645699607
+      ],
+      "workflow_blob": "f9e6f7f435f19268ff99c993d76e9c3800d8281d"
+    },
+    {
+      "pr": 12,
+      "scope": "E.3C.3 Cross-language trace",
+      "head": "bc898bf45f85ba5d77b0e0d9c34dff777a6f48e3",
+      "base": "6950697e5f1cc785800db2f5d82b4d5036e358a8",
+      "workflow": ".github/workflows/cross-language-leaf.yml",
+      "historical_runs": [
+        47647464229,
+        47647464247,
+        47647459579
+      ],
+      "workflow_blob": "949a1ea3442fa7802174af318b500dbffa59ec89"
+    }
+  ],
+  "integrated_workflows": [
+    ".github/workflows/authorization-candidate.yml",
+    ".github/workflows/python310-lab.yml",
+    ".github/workflows/keycloak-provider-lab.yml",
+    ".github/workflows/standalone.yml"
+  ],
+  "normative": false,
+  "accepted": false,
+  "extraction_approved": false,
+  "operational_authority": false,
+  "actuation_enabled": false,
+  "joint_signoff": false,
+  "leaf_status": [
+    {
+      "id": "LEAF-IO",
+      "status": "HOLD"
+    },
+    {
+      "id": "LEAF-FILE",
+      "status": "HOLD"
+    }
+  ],
+  "retained_gates": [
+    {
+      "id": "G-01",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-02",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-03",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-04",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-05",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-06",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-07",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-08",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-09",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-10",
+      "status": "HOLD"
+    }
+  ],
+  "divergences": {
+    "io": {
+      "PASS": 44,
+      "FAIL": 20,
+      "UNSUPPORTED": 32,
+      "UNOBSERVABLE": 4
+    },
+    "file": {
+      "PASS": 44,
+      "FAIL": 28,
+      "UNSUPPORTED": 40,
+      "UNOBSERVABLE": 8
+    }
+  },
+  "owner_returns": [
+    {
+      "id": "CORE-PERSISTENCE",
+      "disposition": "ACCEPT_CHARACTERIZATION_CHANGE_REMEDIATION",
+      "source": "https://github.com/OpenRGD/rgd-periph/pull/11#issuecomment-7457161086",
+      "successor": "https://github.com/OpenRGD/openrgd/pull/75",
+      "head": "811fcfb53a65542a1e4b02b7fd97d82260a171df",
+      "gate": "HOLD_PERIPH_OWNER_REMEDIATION"
+    },
+    {
+      "id": "CORE-HOLDER",
+      "disposition": "REVIEW_CANDIDATE_ONLY",
+      "source": "https://github.com/OpenRGD/openrgd/pull/87",
+      "head": "77b433617e662402c4b16c1734f73ee9223f69f3",
+      "gate": "HOLD_OPERATIONAL_IDENTITY"
+    },
+    {
+      "id": "RI-LIVE",
+      "disposition": "ACCEPT_FROZEN_HISTORICAL_KEEP_SUCCESSOR_SEPARATE",
+      "source": "https://github.com/OpenRGD/rgd-periph/pull/4#issuecomment-7892011728",
+      "successor": "https://github.com/OpenRGD/rgd-reality-ingress/pull/30",
+      "head": "4f46a27d2ddb55a24a41a5bc8728d753e1de33aa",
+      "gate": "HOLD_ACTUAL_LIVE_CONFORMANCE"
+    },
+    {
+      "id": "RI-O03",
+      "disposition": "HOLD_NATIVE_SOURCE_AND_BINDING",
+      "source": "https://github.com/OpenRGD/rgd-periph/pull/7#issuecomment-8011992119",
+      "gate": "HOLD_NATIVE_RECEIPT"
+    },
+    {
+      "id": "WAM",
+      "disposition": "OPTIONAL_COMPATIBILITY_ONLY",
+      "source": "https://github.com/OpenRGD/rgd-periph/pull/3#issuecomment-7600486507",
+      "gate": "NO_MANDATORY_DEPENDENCY"
+    },
+    {
+      "id": "CONSOLE",
+      "disposition": "PRESERVE_UNIFIED_UX_FEDERATED_AUTHORITY",
+      "source": "https://github.com/OpenRGD/rgd-periph/issues/2#issuecomment-8011837353",
+      "gate": "HOLD_OPERATIONAL_HARDWARE"
+    }
+  ]
+}

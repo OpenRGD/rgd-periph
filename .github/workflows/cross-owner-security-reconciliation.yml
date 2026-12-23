@@ -1,4 +1,4 @@
-name: PERIPH C.4B.2E.2 cross-owner security reconciliation
+name: PERIPH C.4B.2E.2 cross-owner security reconciliation (historical exact-pin replay)
 on:
   pull_request:
     paths:
@@ -20,7 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Frozen milestone checkout; integrated source parity is checked separately.
+          ref: fbc8b2f70b006e9a75f0742b6a64c6e49dc43e2c
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

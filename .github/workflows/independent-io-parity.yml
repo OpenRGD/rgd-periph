@@ -1,4 +1,4 @@
-name: PERIPH C.4B.2E.3C.1 independent I/O parity
+name: PERIPH C.4B.2E.3C.1 independent I/O parity (historical exact-pin replay)
 on:
   pull_request:
     paths:
@@ -24,7 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Frozen milestone checkout; integrated source parity is checked separately.
+          ref: 1dfb9aee11aaacf57a5f397896b1cf61c56b54e1
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
