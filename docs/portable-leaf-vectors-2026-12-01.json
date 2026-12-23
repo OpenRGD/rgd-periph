@@ -1,0 +1,2231 @@
+{
+  "format": "periph-portable-leaf-vectors-v1",
+  "date": "2026-12-01",
+  "maturity": "candidate",
+  "parent": "c6080c99a9c518b3372af966e91f17078bf49c5b",
+  "previous_inventory_blob": "1644a9d076696ff166c6df9103444b7474353170",
+  "normative": false,
+  "accepted": false,
+  "joint_signoff": false,
+  "extraction_approved": false,
+  "operational_authority": false,
+  "actuation_enabled": false,
+  "trace_only": true,
+  "checkouts": {
+    "periph": {
+      "repository": "OpenRGD/rgd-periph",
+      "head": "c6080c99a9c518b3372af966e91f17078bf49c5b"
+    },
+    "core": {
+      "repository": "OpenRGD/openrgd",
+      "head": "03dddbae66e85a1b9745a0b23e564dbb7b1c4b4a"
+    },
+    "manager": {
+      "repository": "OpenRGD/rgd-module-manager",
+      "head": "acd89eb774e0223ce82df487902918bf9f06294b"
+    }
+  },
+  "sources": [
+    {
+      "id": "PERIPH-REVIEW",
+      "checkout": "periph",
+      "path": "authorization_candidate/transport.py",
+      "blob": "c2d3de30b253bdf2387bdbb0a07555720f27a555"
+    },
+    {
+      "id": "PERIPH-DENY",
+      "checkout": "periph",
+      "path": "authorization_candidate/revocation_delivery.py",
+      "blob": "6ed17fa491674b35f562cb0d7a0108f2c9643f4b"
+    },
+    {
+      "id": "PERIPH-STORE",
+      "checkout": "periph",
+      "path": "authorization_candidate/durable_revocation.py",
+      "blob": "71cebe377e4f959dae1b7d0edf032b3c9cbe9669"
+    },
+    {
+      "id": "PERIPH-HOST",
+      "checkout": "periph",
+      "path": "services/peripheral-manager/host_broker.py",
+      "blob": "1f50197c5b9855e587430c21f1120d521fc2927c"
+    },
+    {
+      "id": "CORE-STORE",
+      "checkout": "core",
+      "path": "contracts/identity/durable-trust-state/v0.1.0/durable_trust.py",
+      "blob": "e752aca84199cf2f9dfeb2f6ca39269d3246cc6e"
+    },
+    {
+      "id": "CORE-REGISTRATION",
+      "checkout": "core",
+      "path": "contracts/identity/durable-witness-registration/v0.1.0/durable_registration.py",
+      "blob": "f6c0f2320cae9d6a449a5e02b9a46b8043b2bfc7"
+    },
+    {
+      "id": "CORE-REG-STATUS",
+      "checkout": "core",
+      "path": "contracts/identity/durable-witness-registration/v0.1.0/STATUS.json",
+      "blob": "5c91b4b5a8369903dccd64e92e2f2fb2a4472141"
+    },
+    {
+      "id": "MANAGER-TRANSPORT",
+      "checkout": "manager",
+      "path": "src/rgd_module_manager/transport.py",
+      "blob": "015627147568d5be4283cb70302366c8971cade6"
+    }
+  ],
+  "retained_gates": [
+    {
+      "id": "G-01",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-02",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-03",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-04",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-05",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-06",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-07",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-08",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-09",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-10",
+      "status": "HOLD"
+    }
+  ],
+  "leaf_status": [
+    {
+      "id": "LEAF-IO",
+      "status": "HOLD"
+    },
+    {
+      "id": "LEAF-FILE",
+      "status": "HOLD"
+    }
+  ],
+  "io_vectors": [
+    {
+      "id": "IO-01",
+      "title": "Exact read in one progress event",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": "01020304"
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "confirmed": 4,
+        "attempts": 1,
+        "data_hex": "01020304",
+        "stream_effect": "LOCAL_READ_COMPLETE",
+        "connection_disposition": "OWNER_FRAMING_REQUIRED"
+      }
+    },
+    {
+      "id": "IO-02",
+      "title": "Fragmented read preserves binary bytes",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": "00ff"
+        },
+        {
+          "before_ns": "102",
+          "after_ns": "103",
+          "event": "PROGRESS",
+          "value": "800a"
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "confirmed": 4,
+        "attempts": 2,
+        "data_hex": "00ff800a",
+        "stream_effect": "LOCAL_READ_COMPLETE",
+        "connection_disposition": "OWNER_FRAMING_REQUIRED"
+      }
+    },
+    {
+      "id": "IO-03",
+      "title": "Exact read limit inclusive",
+      "request": {
+        "operation": "READ",
+        "size": 1,
+        "limit": 1,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": "ff"
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "confirmed": 1,
+        "attempts": 1,
+        "data_hex": "ff",
+        "stream_effect": "LOCAL_READ_COMPLETE",
+        "connection_disposition": "OWNER_FRAMING_REQUIRED"
+      }
+    },
+    {
+      "id": "IO-04",
+      "title": "Zero length invalid before I/O",
+      "request": {
+        "operation": "READ",
+        "size": 0,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "INVALID_INPUT",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "IO-05",
+      "title": "Oversize request rejected before I/O",
+      "request": {
+        "operation": "READ",
+        "size": 9,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "INVALID_INPUT",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "IO-06",
+      "title": "Boolean is not byte count",
+      "request": {
+        "operation": "READ",
+        "size": true,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "INVALID_INPUT",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "IO-07",
+      "title": "Limit above fixture maximum rejected",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 131073,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "INVALID_INPUT",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "IO-08",
+      "title": "Deadline equality at entry",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "200",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "IO-09",
+      "title": "Noncanonical tick rejected",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "0100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "CLOCK_INVALID",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "IO-10",
+      "title": "EOF before any bytes",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "EOF",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "TRUNCATED",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-11",
+      "title": "EOF after partial bytes",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": "0102"
+        },
+        {
+          "before_ns": "102",
+          "after_ns": "103",
+          "event": "EOF",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "TRUNCATED",
+        "confirmed": 2,
+        "attempts": 2,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-12",
+      "title": "Timeout after partial read",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": "01"
+        },
+        {
+          "before_ns": "102",
+          "after_ns": "150",
+          "event": "TIMEOUT",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 1,
+        "attempts": 2,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-13",
+      "title": "Exclusive deadline before next call",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": "01"
+        },
+        {
+          "before_ns": "200",
+          "after_ns": null,
+          "event": "NONE",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 1,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-14",
+      "title": "Last read completes exactly at deadline",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "200",
+          "event": "PROGRESS",
+          "value": "01020304"
+        }
+      ],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 4,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-15",
+      "title": "Regressing clock before next read",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "110",
+          "event": "PROGRESS",
+          "value": "01"
+        },
+        {
+          "before_ns": "109",
+          "after_ns": null,
+          "event": "NONE",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "CLOCK_INVALID",
+        "confirmed": 1,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-16",
+      "title": "Regressing clock after completed read",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "110",
+          "after_ns": "109",
+          "event": "PROGRESS",
+          "value": "01020304"
+        }
+      ],
+      "expected": {
+        "status": "CLOCK_INVALID",
+        "confirmed": 4,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-17",
+      "title": "Interrupted read is terminal in this profile",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "INTERRUPTED",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "INTERRUPTED",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-18",
+      "title": "Read returns more than requested",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": "0102030405"
+        }
+      ],
+      "expected": {
+        "status": "IO_CONTRACT",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-19",
+      "title": "Malformed read progress",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": "zz"
+        }
+      ],
+      "expected": {
+        "status": "IO_CONTRACT",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-20",
+      "title": "Exact local write is not peer receipt",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": 4
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "confirmed": 4,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "LOCAL_WRITE_COMPLETE",
+        "connection_disposition": "OWNER_FRAMING_REQUIRED"
+      }
+    },
+    {
+      "id": "IO-21",
+      "title": "Partial write then exact progress",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": 1
+        },
+        {
+          "before_ns": "102",
+          "after_ns": "104",
+          "event": "PROGRESS",
+          "value": 3
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "confirmed": 4,
+        "attempts": 2,
+        "data_hex": null,
+        "stream_effect": "LOCAL_WRITE_COMPLETE",
+        "connection_disposition": "OWNER_FRAMING_REQUIRED"
+      }
+    },
+    {
+      "id": "IO-22",
+      "title": "Invalid write payload length",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01"
+      },
+      "steps": [],
+      "expected": {
+        "status": "INVALID_INPUT",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "IO-23",
+      "title": "No-progress write cannot spin",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "status": "NO_PROGRESS",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-24",
+      "title": "Write error after partial progress",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": 2
+        },
+        {
+          "before_ns": "102",
+          "after_ns": "103",
+          "event": "ERROR",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "IO_ERROR",
+        "confirmed": 2,
+        "attempts": 2,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-25",
+      "title": "Write error at first attempted call may have transmitted bytes",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "ERROR",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "IO_ERROR",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-26",
+      "title": "Write timeout despite unknown side effect",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "200",
+          "event": "TIMEOUT",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-27",
+      "title": "Complete write after deadline is not success",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "201",
+          "event": "PROGRESS",
+          "value": 4
+        }
+      ],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 4,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-28",
+      "title": "Write interrupted without automatic replay",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "INTERRUPTED",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "INTERRUPTED",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-29",
+      "title": "Adapter reports impossible write progress",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": 5
+        }
+      ],
+      "expected": {
+        "status": "IO_CONTRACT",
+        "confirmed": 0,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-30",
+      "title": "Signed-63 boundary before exact expiry",
+      "request": {
+        "operation": "READ",
+        "size": 1,
+        "limit": 8,
+        "start_ns": "9223372036854775805",
+        "deadline_ns": "9223372036854775807",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "9223372036854775805",
+          "after_ns": "9223372036854775806",
+          "event": "PROGRESS",
+          "value": "00"
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "confirmed": 1,
+        "attempts": 1,
+        "data_hex": "00",
+        "stream_effect": "LOCAL_READ_COMPLETE",
+        "connection_disposition": "OWNER_FRAMING_REQUIRED"
+      }
+    },
+    {
+      "id": "IO-31",
+      "title": "Out-of-range clock refused",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "9223372036854775808",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [],
+      "expected": {
+        "status": "CLOCK_INVALID",
+        "confirmed": 0,
+        "attempts": 0,
+        "data_hex": null,
+        "stream_effect": "NO_IO",
+        "connection_disposition": "NOT_USED"
+      }
+    },
+    {
+      "id": "IO-32",
+      "title": "Read I/O error does not return partial data",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": "01"
+        },
+        {
+          "before_ns": "102",
+          "after_ns": "103",
+          "event": "ERROR",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "IO_ERROR",
+        "confirmed": 1,
+        "attempts": 2,
+        "data_hex": null,
+        "stream_effect": "READ_CONSUMPTION_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    },
+    {
+      "id": "IO-33",
+      "title": "Read completion one tick before deadline",
+      "request": {
+        "operation": "READ",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": null
+      },
+      "steps": [
+        {
+          "before_ns": "199",
+          "after_ns": "199",
+          "event": "PROGRESS",
+          "value": "01020304"
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "confirmed": 4,
+        "attempts": 1,
+        "data_hex": "01020304",
+        "stream_effect": "LOCAL_READ_COMPLETE",
+        "connection_disposition": "OWNER_FRAMING_REQUIRED"
+      }
+    },
+    {
+      "id": "IO-34",
+      "title": "Write deadline after partial progress before next call",
+      "request": {
+        "operation": "WRITE",
+        "size": 4,
+        "limit": 8,
+        "start_ns": "100",
+        "deadline_ns": "200",
+        "data_hex": "01020304"
+      },
+      "steps": [
+        {
+          "before_ns": "100",
+          "after_ns": "101",
+          "event": "PROGRESS",
+          "value": 2
+        },
+        {
+          "before_ns": "200",
+          "after_ns": null,
+          "event": "NONE",
+          "value": null
+        }
+      ],
+      "expected": {
+        "status": "DEADLINE_EXPIRED",
+        "confirmed": 2,
+        "attempts": 1,
+        "data_hex": null,
+        "stream_effect": "WRITE_DELIVERY_POSSIBLE",
+        "connection_disposition": "OWNER_REVIEW_OR_CLOSE"
+      }
+    }
+  ],
+  "file_vectors": [
+    {
+      "id": "FILE-01",
+      "title": "Exact bytes synchronized before local receipt",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "DIR_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "RETURN",
+          "event": "OK",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "target": "LOCAL_SYNCED",
+        "stage": "CONSUMED",
+        "local_sync_receipt": true,
+        "recovery": "OWNER_READBACK_REQUIRED"
+      }
+    },
+    {
+      "id": "FILE-02",
+      "title": "Short writes make progress before fsync",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 1
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 3
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "DIR_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "RETURN",
+          "event": "OK",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "target": "LOCAL_SYNCED",
+        "stage": "CONSUMED",
+        "local_sync_receipt": true,
+        "recovery": "OWNER_READBACK_REQUIRED"
+      }
+    },
+    {
+      "id": "FILE-03",
+      "title": "Exact limit inclusive",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 4,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "DIR_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "RETURN",
+          "event": "OK",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "OK",
+        "target": "LOCAL_SYNCED",
+        "stage": "CONSUMED",
+        "local_sync_receipt": true,
+        "recovery": "OWNER_READBACK_REQUIRED"
+      }
+    },
+    {
+      "id": "FILE-04",
+      "title": "Oversize before stage",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 3,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [],
+      "expected": {
+        "status": "INVALID_INPUT",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "NONE",
+        "local_sync_receipt": false,
+        "recovery": "NO_EFFECT_FROM_LEAF"
+      }
+    },
+    {
+      "id": "FILE-05",
+      "title": "Empty payload outside first profile",
+      "request": {
+        "data_hex": "",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [],
+      "expected": {
+        "status": "INVALID_INPUT",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "NONE",
+        "local_sync_receipt": false,
+        "recovery": "NO_EFFECT_FROM_LEAF"
+      }
+    },
+    {
+      "id": "FILE-06",
+      "title": "Unverified owner denied",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": false,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [],
+      "expected": {
+        "status": "PREFLIGHT_DENIED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "NONE",
+        "local_sync_receipt": false,
+        "recovery": "NO_EFFECT_FROM_LEAF"
+      }
+    },
+    {
+      "id": "FILE-07",
+      "title": "Unsafe private directory denied",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": false,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [],
+      "expected": {
+        "status": "PREFLIGHT_DENIED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "NONE",
+        "local_sync_receipt": false,
+        "recovery": "NO_EFFECT_FROM_LEAF"
+      }
+    },
+    {
+      "id": "FILE-08",
+      "title": "Exclusive ownership not established",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": false,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [],
+      "expected": {
+        "status": "PREFLIGHT_DENIED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "NONE",
+        "local_sync_receipt": false,
+        "recovery": "NO_EFFECT_FROM_LEAF"
+      }
+    },
+    {
+      "id": "FILE-09",
+      "title": "Target identity or path invalid",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": false,
+        "expected_state_matches": true
+      },
+      "steps": [],
+      "expected": {
+        "status": "PREFLIGHT_DENIED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "NONE",
+        "local_sync_receipt": false,
+        "recovery": "NO_EFFECT_FROM_LEAF"
+      }
+    },
+    {
+      "id": "FILE-10",
+      "title": "Owner CAS precondition mismatch",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": false
+      },
+      "steps": [],
+      "expected": {
+        "status": "PREFLIGHT_DENIED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "NONE",
+        "local_sync_receipt": false,
+        "recovery": "NO_EFFECT_FROM_LEAF"
+      }
+    },
+    {
+      "id": "FILE-11",
+      "title": "Existing stage never removed or adopted",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "EXISTS",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "STAGE_COLLISION",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "COLLISION_UNTOUCHED",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-12",
+      "title": "Ambiguous stage creation failure",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "ERROR",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "STAGE_CREATE_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "MAY_EXIST_UNKNOWN",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-13",
+      "title": "Stage mode/link/identity check fails",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "ERROR",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "STAGE_CHECK_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_UNVERIFIED",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-14",
+      "title": "Partial write fails before replace, known stage left for review",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 2
+        },
+        {
+          "phase": "WRITE",
+          "event": "ERROR",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "STAGE_WRITE_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_STAGE_REVIEW",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-15",
+      "title": "Zero write progress refused",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 0
+        }
+      ],
+      "expected": {
+        "status": "STAGE_WRITE_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_STAGE_REVIEW",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-16",
+      "title": "File fsync failure before replace",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "ERROR",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "FILE_SYNC_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_STAGE_REVIEW",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-17",
+      "title": "Verified owned staging cleanup observed after failure",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "ERROR",
+          "count": null
+        },
+        {
+          "phase": "CLEANUP",
+          "event": "OK",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "FILE_SYNC_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "CLEANED",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-18",
+      "title": "Cleanup failure does not hide primary failure",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "ERROR",
+          "count": null
+        },
+        {
+          "phase": "CLEANUP",
+          "event": "ERROR",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "FILE_SYNC_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_STAGE_REVIEW",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-19",
+      "title": "Replace reports ambiguous failure",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "ERROR",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "REPLACE_FAILED",
+        "target": "REPLACE_OUTCOME_UNKNOWN",
+        "stage": "MAY_EXIST_UNKNOWN",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-20",
+      "title": "Directory fsync fails after replace",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "DIR_SYNC",
+          "event": "ERROR",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "DIR_SYNC_FAILED",
+        "target": "REPLACED_DURABILITY_UNKNOWN",
+        "stage": "CONSUMED",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-21",
+      "title": "Process loss during create",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "CRASH",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "NO_RESULT",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "MAY_EXIST_UNKNOWN",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-22",
+      "title": "Process loss before replace while writing",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "CRASH",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "NO_RESULT",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_STAGE_REVIEW",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-23",
+      "title": "Process loss during file sync",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "CRASH",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "NO_RESULT",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_STAGE_REVIEW",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-24",
+      "title": "Process loss during replace, no inferred target",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "CRASH",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "NO_RESULT",
+        "target": "REPLACE_OUTCOME_UNKNOWN",
+        "stage": "MAY_EXIST_UNKNOWN",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-25",
+      "title": "Process loss during directory sync after replace",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "DIR_SYNC",
+          "event": "CRASH",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "NO_RESULT",
+        "target": "REPLACED_DURABILITY_UNKNOWN",
+        "stage": "CONSUMED",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-26",
+      "title": "Process loss after directory sync before caller receipt",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "DIR_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "RETURN",
+          "event": "CRASH",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "NO_RESULT",
+        "target": "LOCAL_SYNCED",
+        "stage": "CONSUMED",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-27",
+      "title": "Caller receipt failure after local sync",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "REPLACE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "DIR_SYNC",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "RETURN",
+          "event": "ERROR",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "RETURN_FAILED",
+        "target": "LOCAL_SYNCED",
+        "stage": "CONSUMED",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-28",
+      "title": "Cleanup interruption yields no caller result",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 4
+        },
+        {
+          "phase": "FILE_SYNC",
+          "event": "ERROR",
+          "count": null
+        },
+        {
+          "phase": "CLEANUP",
+          "event": "CRASH",
+          "count": null
+        }
+      ],
+      "expected": {
+        "status": "NO_RESULT",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "MAY_EXIST_UNKNOWN",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-29",
+      "title": "Invalid oversized write count before replace",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": true,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [
+        {
+          "phase": "CREATE",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "CHECK",
+          "event": "OK",
+          "count": null
+        },
+        {
+          "phase": "WRITE",
+          "event": "OK",
+          "count": 5
+        }
+      ],
+      "expected": {
+        "status": "STAGE_WRITE_FAILED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "OWNED_STAGE_REVIEW",
+        "local_sync_receipt": false,
+        "recovery": "OWNER_RECONCILE"
+      }
+    },
+    {
+      "id": "FILE-30",
+      "title": "No claim of old target after rejected owner preflight",
+      "request": {
+        "data_hex": "01020304",
+        "limit": 8,
+        "owner_verified": 1,
+        "private_directory": true,
+        "exclusive_owner": true,
+        "target_verified": true,
+        "expected_state_matches": true
+      },
+      "steps": [],
+      "expected": {
+        "status": "PREFLIGHT_DENIED",
+        "target": "UNCHANGED_BY_OPERATION",
+        "stage": "NONE",
+        "local_sync_receipt": false,
+        "recovery": "NO_EFFECT_FROM_LEAF"
+      }
+    }
+  ]
+}

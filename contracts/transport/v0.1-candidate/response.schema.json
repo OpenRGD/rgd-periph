@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:periph:transport:review-response:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "scope",
+    "outcome",
+    "reason",
+    "status_observed",
+    "grants_authority",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd.periph.review-response.v0.1-candidate"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_id",
+        "robot_id",
+        "peripheral_id"
+      ],
+      "properties": {
+        "host_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "robot_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        },
+        "peripheral_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,79}$"
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "eligible_for_host_review",
+        "denied",
+        "authority_unavailable"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "eligible",
+        "denied",
+        "authority_unavailable"
+      ]
+    },
+    "status_observed": {
+      "const": false
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "actuation_enabled": {
+      "const": false
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "outcome": {
+          "const": "eligible_for_host_review"
+        },
+        "reason": {
+          "const": "eligible"
+        }
+      }
+    },
+    {
+      "properties": {
+        "outcome": {
+          "const": "denied"
+        },
+        "reason": {
+          "const": "denied"
+        }
+      }
+    },
+    {
+      "properties": {
+        "outcome": {
+          "const": "authority_unavailable"
+        },
+        "reason": {
+          "const": "authority_unavailable"
+        }
+      }
+    }
+  ]
+}

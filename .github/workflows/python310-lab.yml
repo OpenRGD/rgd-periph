@@ -1,0 +1,52 @@
+name: PERIPH Python 3.10 compatibility lab
+on:
+  push:
+    paths:
+      - '.github/workflows/python310-lab.yml'
+      - 'requirements-host.lock.txt'
+      - 'requirements-host.py310-linux-x86_64.lock.txt'
+      - 'authorization_candidate/**'
+      - 'services/peripheral-manager/**'
+      - 'conformance/**'
+      - 'contracts/**'
+  pull_request:
+    paths:
+      - '.github/workflows/python310-lab.yml'
+      - 'requirements-host.lock.txt'
+      - 'requirements-host.py310-linux-x86_64.lock.txt'
+      - 'authorization_candidate/**'
+      - 'services/peripheral-manager/**'
+      - 'conformance/**'
+      - 'contracts/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python310-source-lab:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Isolated exact wheel install and interpreter report
+        run: |
+          python --version
+          python -c 'import ssl; print(ssl.OPENSSL_VERSION); assert ssl.HAS_TLSv1_3'
+          python -m venv "$RUNNER_TEMP/periph-lab"
+          PY="$RUNNER_TEMP/periph-lab/bin/python"
+          "$PY" -m pip install --require-hashes --only-binary=:all: --no-deps -r requirements-host.py310-linux-x86_64.lock.txt
+          "$PY" -m pip check
+      - name: Source-only authorization and real TLS socketpair lab
+        run: |
+          PY="$RUNNER_TEMP/periph-lab/bin/python"
+          "$PY" -m unittest discover -s authorization_candidate/tests -p 'test_*.py' -v
+          "$PY" -O -m unittest discover -s authorization_candidate/tests -p 'test_*.py' -v
+      - name: Mock-only host, recovery and shared wire/policy tests
+        run: |
+          PY="$RUNNER_TEMP/periph-lab/bin/python"
+          "$PY" -m unittest discover -s services/peripheral-manager/tests -p 'test_*.py' -v
+          "$PY" -m unittest discover -s conformance/tests -p 'test_*.py' -v

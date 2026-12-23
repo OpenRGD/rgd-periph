@@ -1,0 +1,199 @@
+{
+  "format": "periph-independent-file-parity-v1",
+  "date": "2026-12-06",
+  "maturity": "candidate",
+  "parent": "1dfb9aee11aaacf57a5f397896b1cf61c56b54e1",
+  "pins": {
+    "periph": "1dfb9aee11aaacf57a5f397896b1cf61c56b54e1",
+    "core": "1128bbf6b3b6c0b6a3959ee70b2b7a1af96f0289",
+    "periph_historical": "a17c841a21755aa3c72fc8a4d3137937b52137c8",
+    "core_b": "55a034ceb1cdaab8bed6848fcdde85c9436bc9e0",
+    "vector_blob": "59b16ab8910621b584e9198fffa39b710401faf4",
+    "sources": [
+      [
+        "periph",
+        "authorization_candidate/durable_revocation.py",
+        "71cebe377e4f959dae1b7d0edf032b3c9cbe9669"
+      ],
+      [
+        "periph",
+        "authorization_candidate/revocation_delivery.py",
+        "6ed17fa491674b35f562cb0d7a0108f2c9643f4b"
+      ],
+      [
+        "periph",
+        "authorization_candidate/durable_audit.py",
+        "91b959b9709b59b58d6d0b3bf88c6c6a65d7aada"
+      ],
+      [
+        "periph",
+        "authorization_candidate/tests/test_durable_revocation.py",
+        "42061932b7cef02fbf856720a91b690bfe301129"
+      ],
+      [
+        "periph",
+        "authorization_candidate/tests/test_revocation_delivery.py",
+        "d6787c4b3f9308e407d47141f7f6b551a2e599da"
+      ],
+      [
+        "periph",
+        "authorization_candidate/provider_identity.py",
+        "14246e84dd40e1fc6e32f6cdfe1ece29e0bd3127"
+      ],
+      [
+        "periph_historical",
+        "authorization_candidate/provider_identity.py",
+        "14246e84dd40e1fc6e32f6cdfe1ece29e0bd3127"
+      ],
+      [
+        "core",
+        "contracts/identity/durable-trust-state/v0.1.0/durable_trust.py",
+        "e752aca84199cf2f9dfeb2f6ca39269d3246cc6e"
+      ],
+      [
+        "core",
+        "contracts/identity/durable-trust-state/v0.1.0/conformance.py",
+        "9b8082961c8ffa1ca19fa71306780fcbcc21a462"
+      ],
+      [
+        "core",
+        "contracts/identity/durable-trust-state/v0.1.0/STATUS.json",
+        "13f8147c1448bbcb9905225c536e1b2317952ece"
+      ],
+      [
+        "core",
+        "contracts/identity/durable-witness-registration/v0.1.0/durable_registration.py",
+        "f6c0f2320cae9d6a449a5e02b9a46b8043b2bfc7"
+      ],
+      [
+        "core",
+        "contracts/identity/durable-witness-registration/v0.1.0/conformance.py",
+        "f67f04a30ebd22dcd9e375c2948bfe34fe990e0c"
+      ],
+      [
+        "core",
+        "contracts/identity/durable-witness-registration/v0.1.0/STATUS.json",
+        "5c91b4b5a8369903dccd64e92e2f2fb2a4472141"
+      ],
+      [
+        "core",
+        "contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py",
+        "7f5af09aa3284540bd4d1135e340adc87efd4111"
+      ],
+      [
+        "core",
+        "contracts/identity/witness-checkpoint-ledger/v0.1.0/conformance.py",
+        "49611bf42f8d0e7add9159312d1f07bfee82c2b7"
+      ],
+      [
+        "core",
+        "contracts/identity/witness-checkpoint-ledger/v0.1.0/STATUS.json",
+        "a9b8bfaea75757476d5f0e00e168b38075cc72af"
+      ]
+    ]
+  },
+  "profiles": [
+    "PERIPH_NATIVE",
+    "CORE_TRUST",
+    "CORE_REGISTRATION",
+    "CORE_LEDGER"
+  ],
+  "expected": {
+    "PASS": [
+      "FILE-01",
+      "FILE-11",
+      "FILE-12",
+      "FILE-17",
+      "FILE-19",
+      "FILE-20",
+      "FILE-22",
+      "FILE-23",
+      "FILE-25",
+      "FILE-26",
+      "FILE-28"
+    ],
+    "FAIL": [
+      "FILE-02",
+      "FILE-13",
+      "FILE-14",
+      "FILE-15",
+      "FILE-16",
+      "FILE-18",
+      "FILE-29"
+    ],
+    "UNSUPPORTED": [
+      "FILE-03",
+      "FILE-04",
+      "FILE-05",
+      "FILE-06",
+      "FILE-07",
+      "FILE-08",
+      "FILE-09",
+      "FILE-10",
+      "FILE-27",
+      "FILE-30"
+    ],
+    "UNOBSERVABLE": [
+      "FILE-21",
+      "FILE-24"
+    ]
+  },
+  "normative": false,
+  "accepted": false,
+  "joint_signoff": false,
+  "extraction_approved": false,
+  "operational_authority": false,
+  "actuation_enabled": false,
+  "leaf_status": [
+    {
+      "id": "LEAF-IO",
+      "status": "HOLD"
+    },
+    {
+      "id": "LEAF-FILE",
+      "status": "HOLD"
+    }
+  ],
+  "retained_gates": [
+    {
+      "id": "G-01",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-02",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-03",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-04",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-05",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-06",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-07",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-08",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-09",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-10",
+      "status": "HOLD"
+    }
+  ]
+}

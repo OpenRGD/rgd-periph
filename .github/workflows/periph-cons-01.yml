@@ -1,0 +1,42 @@
+name: PERIPH-CONS-01 exact integrated source intake
+on:
+  pull_request:
+    paths:
+      - 'docs/PERIPH-CONS-01.md'
+      - 'docs/periph-cons-01-source-inventory-2026-12-24.json'
+      - 'labs/source_consolidation/**'
+      - '.github/workflows/periph-cons-01.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/PERIPH-CONS-01.md'
+      - 'docs/periph-cons-01-source-inventory-2026-12-24.json'
+      - 'labs/source_consolidation/**'
+      - '.github/workflows/periph-cons-01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify unchanged original source and exact historical workflow routing
+        run: |
+          git diff --check bc898bf45f85ba5d77b0e0d9c34dff777a6f48e3 HEAD
+          python labs/source_consolidation/verify.py
+          python -O labs/source_consolidation/verify.py
+          python labs/source_consolidation/verify.py --tests
+          python -O labs/source_consolidation/verify.py --tests
