@@ -66,7 +66,7 @@ Each machine-readable row retains separate selector, logical binding, group/endp
 | RI/CAL | Existing native O03 receipt and evidence/metrology boundaries; no second reader |
 | Console | Passive owner projection, independent authority and no raw selector |
 | Somatic/HAL | Confirm separate effect/safety owner before actuator profile |
-  
+
 Prior owner handoffs are evidence inputs, not new signatures. New returns are pending. Scope requests do not block P0 security work, and P0 does not block this design review.
 
 ## 5. Documentary acceptance
