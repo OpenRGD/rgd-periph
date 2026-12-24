@@ -1,0 +1,59 @@
+name: PERIPH HW-01A source binding reconciliation
+on:
+  pull_request:
+    paths:
+      - 'docs/HW-01A-RESOURCE-BINDING-RECONCILIATION.md'
+      - 'docs/hw-01a-resource-binding-review-2026-12-24.json'
+      - '.github/workflows/hw-01a-binding-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  documentary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify documentary scope and retained boundaries
+        run: |
+          git merge-base --is-ancestor 7741790b65da1ebbd3ee1127162ab98bc89e4300 HEAD
+          git diff --check 7741790b65da1ebbd3ee1127162ab98bc89e4300 HEAD
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          def require(value, message):
+              if not value:
+                  raise SystemExit(message)
+          expected = {"docs/HW-01A-RESOURCE-BINDING-RECONCILIATION.md",
+                      "docs/hw-01a-resource-binding-review-2026-12-24.json",
+                      ".github/workflows/hw-01a-binding-review.yml"}
+          changed = set(subprocess.check_output(["git","diff","--name-only","7741790b65da1ebbd3ee1127162ab98bc89e4300","HEAD"],text=True).splitlines())
+          require(changed == expected, "HW01A_UNEXPECTED_DELTA")
+          review = json.loads(Path("docs/hw-01a-resource-binding-review-2026-12-24.json").read_text())
+          require(review["parent"] == "7741790b65da1ebbd3ee1127162ab98bc89e4300" and review["source_only"] is True, "PARENT_SCOPE")
+          for flag in ("normative","accepted","joint_signoff","operational_authority","actuation_enabled","hardware_access"):
+              require(review[flag] is False, "INVALID_FLAG:"+flag)
+          require(review["owner_returns"] == "requested_not_received", "OWNER_RETURN_STATUS")
+          all_ids = [s["id"] for s in review["sources"]] + [s["id"] for s in review["handoffs"]]
+          require(len(all_ids) == len(set(all_ids)) == 20, "SOURCE_IDS")
+          for s in review["sources"]:
+              if s["repo"] == "OpenRGD/rgd-periph":
+                  require(s["ref"] == review["parent"], "LOCAL_PIN")
+                  actual = subprocess.check_output(["git","hash-object",s["path"]],text=True).strip()
+                  require(actual == s["blob"], "LOCAL_BLOB:"+s["id"])
+          require([r["id"] for r in review["rows"]] == ["HW-R%02d"%i for i in range(1,10)], "ROW_IDS")
+          for r in review["rows"]:
+              require(r["operational"] == "HOLD" and r["disposition"] in ("ACCEPT","CHANGE","HOLD"), "ROW_GATE")
+              require(bool(r["evidence_ids"]) and set(r["evidence_ids"]) <= set(all_ids), "ROW_EVIDENCE")
+              for key in ("selector","logical_binding","group_endpoint","lifecycle_owner","domain_owner","gap"):
+                  require(isinstance(r[key],str) and bool(r[key]), "ROW_FIELD:"+key)
+          require([n["id"] for n in review["negative_cases"]] == ["HW-N%02d"%i for i in range(1,13)], "NEGATIVE_IDS")
+          require(all(n["input"] and n["expected"] for n in review["negative_cases"]), "NEGATIVE_EXPECTATION")
+          require(review["retained_gates"] == [{"id":"G-%02d"%i,"status":"HOLD"} for i in range(1,11)], "GATE_PROMOTION")
+          require(review["leaves"] == [{"id":"LEAF-IO","status":"HOLD"},{"id":"LEAF-FILE","status":"HOLD"}], "LEAF_PROMOTION")
+          print("HW-01A documentary check: 9 rows, 12 design negatives, 7 local blobs, 10 HOLD gates; no runtime/device tests or owner sign-off")
+          PY

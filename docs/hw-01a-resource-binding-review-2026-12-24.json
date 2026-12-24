@@ -1,0 +1,420 @@
+{
+  "format": "periph-hw-01a-review-v1",
+  "date": "2026-12-24",
+  "parent": "7741790b65da1ebbd3ee1127162ab98bc89e4300",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "joint_signoff": false,
+  "operational_authority": false,
+  "actuation_enabled": false,
+  "hardware_access": false,
+  "source_only": true,
+  "sources": [
+    {
+      "id": "P-DESC",
+      "repo": "OpenRGD/rgd-periph",
+      "ref": "7741790b65da1ebbd3ee1127162ab98bc89e4300",
+      "path": "contracts/console/v1/peripheral-descriptor.v0.1-candidate.schema.json",
+      "blob": "84ba411243c08ebbf06a0de22759d913d40ed6ec"
+    },
+    {
+      "id": "P-ALLOW",
+      "repo": "OpenRGD/rgd-periph",
+      "ref": "7741790b65da1ebbd3ee1127162ab98bc89e4300",
+      "path": "contracts/console/v1/peripheral-host-allowlist.v0.1-candidate.schema.json",
+      "blob": "bdf69f984d08021bb5101e8f7f790bf1ba143aaa"
+    },
+    {
+      "id": "P-STATUS",
+      "repo": "OpenRGD/rgd-periph",
+      "ref": "7741790b65da1ebbd3ee1127162ab98bc89e4300",
+      "path": "contracts/console/v1/peripheral-status.v0.1-candidate.schema.json",
+      "blob": "ec083ccec48ba47c1d9726480bac149ca6fb3e3c"
+    },
+    {
+      "id": "P-INTENT",
+      "repo": "OpenRGD/rgd-periph",
+      "ref": "7741790b65da1ebbd3ee1127162ab98bc89e4300",
+      "path": "contracts/authorization/v0.1-candidate/intent.schema.json",
+      "blob": "c01a1585c642cc18e74991c84decb63b35dc2ae4"
+    },
+    {
+      "id": "P-HOST",
+      "repo": "OpenRGD/rgd-periph",
+      "ref": "7741790b65da1ebbd3ee1127162ab98bc89e4300",
+      "path": "services/peripheral-manager/host_broker.py",
+      "blob": "1f50197c5b9855e587430c21f1120d521fc2927c"
+    },
+    {
+      "id": "P-CORE",
+      "repo": "OpenRGD/rgd-periph",
+      "ref": "7741790b65da1ebbd3ee1127162ab98bc89e4300",
+      "path": "crates/periph-core/src/lib.rs",
+      "blob": "f7e88354777029050789888c5d0b58ac35e6fb2a"
+    },
+    {
+      "id": "P-PKG",
+      "repo": "OpenRGD/rgd-periph",
+      "ref": "7741790b65da1ebbd3ee1127162ab98bc89e4300",
+      "path": "packaging/module-manifest.candidate.json",
+      "blob": "f55f090d8523eb265ecb5a28ec14ceb9b426a9b0"
+    },
+    {
+      "id": "VOICE-ADR",
+      "repo": "OpenRGD/rgd-voice",
+      "ref": "23e93d4b722848f7f35fc02889cc642c778bd74f",
+      "path": "docs/ADR-AUDIO-PERIPHERAL-OWNERSHIP-v0.1.md",
+      "blob": "fb01f6603410beb731d3b6c80a088782565c62a1"
+    },
+    {
+      "id": "VOICE-CORE",
+      "repo": "OpenRGD/rgd-voice",
+      "ref": "5e8a1ceeb433227d437a0db00c0e2c2c155e2555",
+      "path": "rgd_voice_lab/core.py",
+      "blob": "c53ff60450f30ea663ed7230b9a2d8690268a8e8"
+    },
+    {
+      "id": "PULSE-BIND",
+      "repo": "OpenRGD/rgd-pulse",
+      "ref": "b8ea976281c17519e05bb2e2b5bf4cbbc91063ac",
+      "path": "crates/pulse-bridge/src/chronoscope_binding.rs",
+      "blob": "4c90ec096a722491905271a9cf567cafee52ab33"
+    },
+    {
+      "id": "PULSE-RETURN",
+      "repo": "OpenRGD/rgd-pulse",
+      "ref": "b8ea976281c17519e05bb2e2b5bf4cbbc91063ac",
+      "path": "docs/handoffs/PULSE-TO-PERIPH-HARDWARE-IDENTITY-01.md",
+      "blob": "a3979233ce4afe9f57d62b6345831ba643dee1b8"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "IMU-030A",
+      "url": "https://github.com/OpenRGD/rgd-periph/pull/3#issuecomment-7318188154",
+      "evidence": "owner handoff; private wheel/entrypoint and actual host binding not independently inspected"
+    },
+    {
+      "id": "PULSE-16",
+      "url": "https://github.com/OpenRGD/rgd-pulse/pull/16",
+      "evidence": "operator-reported local physical match/relocation/regression; not PERIPH enrollment"
+    },
+    {
+      "id": "RI-O03",
+      "url": "https://github.com/OpenRGD/rgd-reality-ingress/issues/6#issuecomment-8011984172",
+      "evidence": "historical call chain only; selected source bytes and native observation receipt pending"
+    },
+    {
+      "id": "CAL-31",
+      "url": "https://github.com/OpenRGD/rgd-calibration/pull/31",
+      "evidence": "exact 863b840b9988523840ce7ac76beefdc3d4306dc2 negative owner exchange; positive joint/encoder HOLD"
+    },
+    {
+      "id": "EVOL-39",
+      "url": "https://github.com/OpenRGD/openrgd/pull/39",
+      "evidence": "4a14e72e0642d4a9345641f5aad70893daf20e8a candidate exact association/applicability, no authenticated enrollment"
+    },
+    {
+      "id": "MANAGER-5",
+      "url": "https://github.com/OpenRGD/rgd-module-manager/pull/5",
+      "evidence": "acd89eb774e0223ce82df487902918bf9f06294b read-only candidate consolidated; package install is not lifecycle"
+    },
+    {
+      "id": "CORE-87",
+      "url": "https://github.com/OpenRGD/openrgd/pull/87",
+      "evidence": "holder possession only; no appointment or current hardware authority"
+    },
+    {
+      "id": "CONSOLE-41",
+      "url": "https://github.com/OpenRGD/rgd-console/pull/41",
+      "evidence": "separate operator approval design; not live resource inventory or hardware authority"
+    },
+    {
+      "id": "WAM-OPTIONAL",
+      "url": "https://github.com/OpenRGD/rgd-periph/pull/3#issuecomment-7600486507",
+      "evidence": "optional interoperability only"
+    }
+  ],
+  "rows": [
+    {
+      "id": "HW-R01",
+      "resource": "legacy USB serial acquisition",
+      "evidence_ids": [
+        "P-DESC",
+        "P-ALLOW",
+        "P-STATUS",
+        "P-HOST",
+        "P-CORE",
+        "P-INTENT"
+      ],
+      "selector": "legacy topology plus VID/PID; not stable unit identity",
+      "logical_binding": "configured historical robot/peripheral and service; no automatic equivalence with a relocated unit",
+      "group_endpoint": "one configured serial resource/lock; no new endpoint admitted",
+      "lifecycle_owner": "PERIPH-owned admitted adapter in target; legacy service retained until explicit migration",
+      "domain_owner": "specialist sensor producer; RI evidence",
+      "disposition": "CHANGE",
+      "operational": "HOLD",
+      "gap": "Typed topology vs stable serial selector; proof of actual exclusive owner and exact binding"
+    },
+    {
+      "id": "HW-R02",
+      "resource": "Pulse display CDC",
+      "evidence_ids": [
+        "PULSE-BIND",
+        "PULSE-RETURN",
+        "PULSE-16",
+        "P-ALLOW",
+        "P-DESC"
+      ],
+      "selector": "persistent serial + VID/PID + interface with exact unique local match; operator evidence only",
+      "logical_binding": "private transitional Pulse binding; canonical PERIPH enrollment not supplied",
+      "group_endpoint": "non-actuating display/control protocol; no invented sensor stream",
+      "lifecycle_owner": "Pulse local bridge now; proposed one reviewed resource adapter",
+      "domain_owner": "Pulse display/firmware preferences and protocol",
+      "disposition": "CHANGE",
+      "operational": "HOLD",
+      "gap": "Versioned by-id selector, output-only/resource roles, conflict and explicit rebind; not a credential"
+    },
+    {
+      "id": "HW-R03",
+      "resource": "IMU acquisition",
+      "evidence_ids": [
+        "IMU-030A",
+        "P-ALLOW",
+        "P-PKG",
+        "P-STATUS"
+      ],
+      "selector": "stable selector required by owner handoff; exact private source/host match UNKNOWN",
+      "logical_binding": "exact wheel, entrypoint, robot/peripheral, service identity and exclusive lock required",
+      "group_endpoint": "one acquisition owner, independent freshness; existing producer not duplicated",
+      "lifecycle_owner": "legacy until reviewed PERIPH admission; Manager installs only",
+      "domain_owner": "IMU driver, CAL and RI evidence",
+      "disposition": "CHANGE",
+      "operational": "HOLD",
+      "gap": "Private artifact/entrypoint and owner evidence; managed packaging and no competing unit"
+    },
+    {
+      "id": "HW-R04",
+      "resource": "audio capture input",
+      "evidence_ids": [
+        "VOICE-ADR",
+        "VOICE-CORE",
+        "P-DESC",
+        "P-INTENT"
+      ],
+      "selector": "runtime PulseAudio source names/indices are transient; no stable selector attestation",
+      "logical_binding": "Voice LOCAL/UNMANAGED; current selected endpoint is not approved PERIPH binding",
+      "group_endpoint": "physical/virtual/monitor and capture role; shared physical group; media format independent of observation rate",
+      "lifecycle_owner": "Voice local capture now; future sole reviewed acquisition adapter",
+      "domain_owner": "Voice VAD/STT; optional separately consented RI fanout",
+      "disposition": "CHANGE",
+      "operational": "HOLD",
+      "gap": "Managed path must replace default/brand/first-match fallback with reviewed endpoint; capture consent and lease"
+    },
+    {
+      "id": "HW-R05",
+      "resource": "audio playback output",
+      "evidence_ids": [
+        "VOICE-ADR",
+        "VOICE-CORE",
+        "P-DESC",
+        "P-INTENT"
+      ],
+      "selector": "runtime sink name; Bluetooth profile/endpoint may change",
+      "logical_binding": "no approved binding; legacy descriptor has no audio_output or Bluetooth audio role",
+      "group_endpoint": "independent playback endpoint/format and shared physical group; not acquisition.start",
+      "lifecycle_owner": "Voice local playback now; future reviewed output arbiter/adapter",
+      "domain_owner": "Voice sequencing and TTS; no generic actuation",
+      "disposition": "CHANGE",
+      "operational": "HOLD",
+      "gap": "Independent playback authorization, queue/revocation/disconnect/no-auto-resume, no implicit profile switch"
+    },
+    {
+      "id": "HW-R06",
+      "resource": "camera and other sensor profile",
+      "evidence_ids": [
+        "P-DESC",
+        "P-STATUS",
+        "P-HOST"
+      ],
+      "selector": "descriptor categories exist; non-serial backend and actual unique selector UNKNOWN",
+      "logical_binding": "future inert examples only; no installed association",
+      "group_endpoint": "profile-specific capability, stream freshness and bounded fanout",
+      "lifecycle_owner": "specialist producer subject to future reviewed single-owner binding",
+      "domain_owner": "Vision/sensor owner and RI",
+      "disposition": "HOLD",
+      "operational": "HOLD",
+      "gap": "No source/adapter receipt or actual hardware identity supplied"
+    },
+    {
+      "id": "HW-R07",
+      "resource": "native joint/encoder / SO-101",
+      "evidence_ids": [
+        "RI-O03",
+        "CAL-31",
+        "EVOL-39"
+      ],
+      "selector": "historical restricted native call chain, selected installed bytes and unique physical association UNKNOWN",
+      "logical_binding": "exact native source, accepted reference and applicability pending",
+      "group_endpoint": "specialist native observation distinct from motor/effect controls",
+      "lifecycle_owner": "existing specialist producer only; no duplicate reader",
+      "domain_owner": "RI native evidence; CAL metrology; Somatic/HAL effects and independent safety",
+      "disposition": "HOLD",
+      "operational": "HOLD",
+      "gap": "O03 private source receipt, original/normalized representation, time and owner binding; no read/open/PREARM"
+    },
+    {
+      "id": "HW-R08",
+      "resource": "artifact and lifecycle binding",
+      "evidence_ids": [
+        "P-PKG",
+        "MANAGER-5",
+        "CORE-87",
+        "EVOL-39"
+      ],
+      "selector": "artifact digest and entrypoint are not hardware selector or identity credential",
+      "logical_binding": "issuer-qualified scope, exact accepted body when applicable, independent approval and versioned artifact reference",
+      "group_endpoint": "one accountable supervisor and resource lock; no install->activate",
+      "lifecycle_owner": "PERIPH governs admitted resource lifecycle; Manager installation only",
+      "domain_owner": "Core identity/trust; EVOL association; specialist effect owner",
+      "disposition": "ACCEPT",
+      "operational": "HOLD",
+      "gap": "Supported Python/service registration, current authority, process isolation and actual private owner proof"
+    },
+    {
+      "id": "HW-R09",
+      "resource": "Console / optional consumer",
+      "evidence_ids": [
+        "P-STATUS",
+        "P-INTENT",
+        "CONSOLE-41",
+        "WAM-OPTIONAL"
+      ],
+      "selector": "redacted owner projection, never raw endpoint or browser-selected path",
+      "logical_binding": "exact owner revision and current status; no second registry",
+      "group_endpoint": "declared/supported/negotiated capability and permission separate; read-only first",
+      "lifecycle_owner": "PERIPH authoritative projection; no Console or WAM supervisor",
+      "domain_owner": "Console UX; WAM optional adapter only",
+      "disposition": "ACCEPT",
+      "operational": "HOLD",
+      "gap": "Versioned projection after HW-01B; actual authorized interaction separate"
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "HW-N01",
+      "input": "same model or duplicate serial",
+      "expected": "unresolved; refuse automatic binding"
+    },
+    {
+      "id": "HW-N02",
+      "input": "relocation with unchanged stable unique selector",
+      "expected": "re-observe endpoint and independently validate binding; topology alone cannot identify device"
+    },
+    {
+      "id": "HW-N03",
+      "input": "changed binding/revision or hotplug generation",
+      "expected": "invalidate old endpoint/session; explicit reviewed rebind; no auto-resume"
+    },
+    {
+      "id": "HW-N04",
+      "input": "transient index, name, default, brand or monitor fallback",
+      "expected": "reject managed selection; no implicit capture"
+    },
+    {
+      "id": "HW-N05",
+      "input": "one group, competing acquisition owner",
+      "expected": "conflict; no second producer or duplicate open"
+    },
+    {
+      "id": "HW-N06",
+      "input": "read-only inventory or installed artifact used as capture/playback grant",
+      "expected": "deny; no inferred authority"
+    },
+    {
+      "id": "HW-N07",
+      "input": "supported format differs from negotiated format or Bluetooth profile changes",
+      "expected": "explicit renegotiation and scoped review; no silent switch"
+    },
+    {
+      "id": "HW-N08",
+      "input": "stale/unknown/disconnected resource or expired/revoked access",
+      "expected": "fail closed for affected use; no optimistic status or buffered late release"
+    },
+    {
+      "id": "HW-N09",
+      "input": "native encoder identity or source receipt missing",
+      "expected": "unknown/HOLD; no generic/IMU relabel or second reader"
+    },
+    {
+      "id": "HW-N10",
+      "input": "resource lease requests actuator motion or effect authority",
+      "expected": "deny generic effect; specialist safety independent"
+    },
+    {
+      "id": "HW-N11",
+      "input": "removable accessory changes",
+      "expected": "review applicability; no automatic Life/AsBuilt successor"
+    },
+    {
+      "id": "HW-N12",
+      "input": "raw selector/endpoint/media or credential in public projection",
+      "expected": "reject/redact; owner-private custody"
+    }
+  ],
+  "retained_gates": [
+    {
+      "id": "G-01",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-02",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-03",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-04",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-05",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-06",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-07",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-08",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-09",
+      "status": "HOLD"
+    },
+    {
+      "id": "G-10",
+      "status": "HOLD"
+    }
+  ],
+  "leaves": [
+    {
+      "id": "LEAF-IO",
+      "status": "HOLD"
+    },
+    {
+      "id": "LEAF-FILE",
+      "status": "HOLD"
+    }
+  ],
+  "owner_returns": "requested_not_received",
+  "next": "PERIPH-HW-01B only after reviewed owner dispositions"
+}
