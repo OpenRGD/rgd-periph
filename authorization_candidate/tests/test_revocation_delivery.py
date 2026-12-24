@@ -417,5 +417,62 @@ os._exit(9)
         self.assertEqual(self.feed.inspect(deadline())["acked"], 0)
 
 
+    def test_late_notification_and_confirmation_never_release_readiness(self):
+        # Actual TLS and durable owner exchange. Inject a late return from the
+        # client's real recv after its full notification/confirmation body.
+        # The source thread's clock and underlying socket remain real.
+        from types import SimpleNamespace
+        for late_frame in (1, 2):
+            self.sync()
+            old_sequence = self.store.snapshot()["checkpoint"]["sequence"]
+            self.append(ref="late-frame-"+str(late_frame))
+            original_handshake = t.handshake
+            client_thread = threading.get_ident()
+            clock = [None]
+            def monotonic():
+                if threading.get_ident() == client_thread and clock[0] is not None:
+                    return clock[0]
+                return time.monotonic()
+            class LateRead:
+                def __init__(self, stream, limit):
+                    self.stream, self.limit = stream, limit
+                    self.header, self.left, self.frame = bytearray(), None, 0
+                def __getattr__(self, name):
+                    return getattr(self.stream, name)
+                def recv(self, count):
+                    raw = self.stream.recv(count)
+                    if self.left is None:
+                        self.header.extend(raw)
+                        if len(self.header) == 4:
+                            self.left = struct.unpack("!I", self.header)[0]
+                            self.header.clear()
+                    else:
+                        self.left -= len(raw)
+                        if self.left == 0:
+                            self.frame += 1
+                            self.left = None
+                            if self.frame == late_frame:
+                                clock[0] = self.limit
+                    return raw
+            def handshake(raw, context, **kw):
+                stream = original_handshake(raw, context, **kw)
+                return stream if kw["server_side"] else LateRead(stream, kw["deadline"])
+            with patch.object(t, "handshake", side_effect=handshake), patch.object(
+                    t, "time", SimpleNamespace(monotonic=monotonic)):
+                with self.assertRaises(TimeoutError):
+                    self.sync()
+            self.assertIsNotNone(clock[0])
+            self.assertFalse(self.fence.inspect()["ready"])
+            expected = old_sequence + (1 if late_frame == 2 else 0)
+            self.assertEqual(self.store.snapshot()["checkpoint"]["sequence"], expected)
+            self.assertEqual(self.feed.inspect(deadline())["acked"], expected)
+            self.store.close()
+            self.feed.close()
+            self.open_source()
+            self.open_receiver()
+            self.assertFalse(self.fence.inspect()["ready"])
+            self.sync()
+
+
 if __name__ == "__main__":
     unittest.main()

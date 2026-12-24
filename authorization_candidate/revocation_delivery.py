@@ -81,39 +81,46 @@ def checked(row, kind, binding, challenge=None):
     return row
 
 
-def _read_exact(stream, count, deadline):
+def _read_with_budget(stream, count, budget):
+    if type(count) is not int or not 0 < count <= MAX_FRAME:
+        raise DeliveryError("invalid_delivery_count")
     out = bytearray()
     while len(out) < count:
-        stream.settimeout(t.remaining(deadline))
-        chunk = stream.recv(min(8192, count-len(out)))
+        chunk = budget.recv(stream, min(8192, count-len(out)))
         if not chunk:
             raise DeliveryError("incomplete_delivery_frame")
         out.extend(chunk)
     return bytes(out)
 
 
+def _read_exact(stream, count, deadline):
+    return _read_with_budget(stream, count, t._FrameBudget(deadline))
+
+
 def receive(stream, deadline):
-    length = struct.unpack("!I", _read_exact(stream, 4, deadline))[0]
+    # Header, payload and JSON validation share the same observed clock.
+    budget = t._FrameBudget(deadline)
+    length = struct.unpack("!I", _read_with_budget(stream, 4, budget))[0]
     if not 0 < length <= MAX_FRAME:
         raise DeliveryError("delivery_frame_limit")
-    raw = _read_exact(stream, length, deadline)
+    raw = _read_with_budget(stream, length, budget)
     try:
         row = json.loads(raw.decode("ascii"), object_pairs_hook=t._unique,
                          parse_constant=t._reject_number, parse_float=t._reject_number)
         if canonical(row).encode("ascii") != raw:
             raise DeliveryError("noncanonical_delivery_frame")
-        return row
     except (ValueError, TypeError, RecursionError, UnicodeError):
         raise DeliveryError("invalid_delivery_json") from None
+    budget.remaining()
+    return row
 
 
 def send(stream, row, deadline):
+    budget = t._FrameBudget(deadline)
     raw = canonical(row).encode("ascii")
     if not 0 < len(raw) <= MAX_FRAME:
         raise DeliveryError("delivery_frame_limit")
-    stream.settimeout(t.remaining(deadline))
-    stream.sendall(struct.pack("!I", len(raw)) + raw)
-    t.remaining(deadline)
+    budget.sendall(stream, struct.pack("!I", len(raw)) + raw)
 
 
 class FeedStore:
