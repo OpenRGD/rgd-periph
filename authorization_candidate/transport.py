@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import ssl
@@ -70,6 +71,58 @@ def remaining(deadline):
     return seconds
 
 
+class _FrameBudget:
+    """Owner-local float-second deadline for ONE frame, not qualified time.
+
+    Check every observed monotonic sample, including after the final syscall
+    and after parsing. An expired or regressed clock never releases bytes.
+    A socket timeout is a best-effort blocking bound, not a preemption proof.
+    """
+    def __init__(self, deadline):
+        self.deadline = self._finite(deadline)
+        self.last = None
+
+    @staticmethod
+    def _finite(value):
+        try:
+            if type(value) in (int, float) and math.isfinite(value) and value >= 0:
+                return value
+        except OverflowError:
+            pass
+        raise ReviewError("invalid_io_clock")
+
+    def remaining(self):
+        now = self._finite(time.monotonic())
+        if self.last is not None and now < self.last:
+            raise ReviewError("invalid_io_clock")
+        self.last = now
+        seconds = self.deadline - now
+        if seconds <= 0:
+            raise TimeoutError("review_deadline")
+        return seconds
+
+    def prepare(self, stream):
+        stream.settimeout(self.remaining())
+        self.remaining()
+
+    def recv(self, stream, limit):
+        self.prepare(stream)
+        data = stream.recv(limit)
+        self.remaining()
+        if type(data) is not bytes or len(data) > limit:
+            raise ReviewError("invalid_io_progress")
+        return data
+
+    def sendall(self, stream, data):
+        self.prepare(stream)
+        # sendall has opaque progress on exception. Never retry or infer
+        # peer receipt, even if the kernel may have delivered the full frame.
+        result = stream.sendall(data)
+        self.remaining()
+        if result is not None:
+            raise ReviewError("invalid_io_progress")
+
+
 @lru_cache(maxsize=2)
 def validator(kind):
     if kind not in ("request", "response"):
@@ -103,10 +156,10 @@ def _reject_number(_):
 
 
 def read_frame(stream, deadline):
+    budget = _FrameBudget(deadline)
     data = bytearray()
     while len(data) < MAX_FRAME:
-        stream.settimeout(remaining(deadline))
-        chunk = stream.recv(min(512, MAX_FRAME - len(data)))
+        chunk = budget.recv(stream, min(512, MAX_FRAME - len(data)))
         if not chunk:
             raise ReviewError("incomplete_review_frame")
         data.extend(chunk)
@@ -114,19 +167,21 @@ def read_frame(stream, deadline):
             if data.count(b"\n") != 1 or not data.endswith(b"\n"):
                 raise ReviewError("invalid_review_frame")
             try:
-                return json.loads(data.decode("utf-8"), object_pairs_hook=_unique,
-                                  parse_constant=_reject_number, parse_float=_reject_number)
+                row = json.loads(data.decode("utf-8"), object_pairs_hook=_unique,
+                                 parse_constant=_reject_number, parse_float=_reject_number)
             except (UnicodeError, ValueError, RecursionError) as error:
                 raise ReviewError("invalid_review_json") from error
+            budget.remaining()
+            return row
     raise ReviewError("review_frame_too_large")
 
 
 def send_frame(stream, row, deadline):
+    budget = _FrameBudget(deadline)
     raw = json.dumps(row, separators=(",", ":"), allow_nan=False).encode("utf-8") + b"\n"
     if len(raw) > MAX_FRAME:
         raise ReviewError("review_frame_too_large")
-    stream.settimeout(remaining(deadline))
-    stream.sendall(raw)
+    budget.sendall(stream, raw)
 
 
 def server_context(ca_file, cert_file, key_file):

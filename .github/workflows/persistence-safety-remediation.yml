@@ -1,0 +1,58 @@
+name: PERIPH E.3C.4A owner-local persistence safety (historical exact-pin replay)
+on:
+  pull_request:
+    paths:
+      - 'authorization_candidate/**'
+      - 'docs/PERSISTENCE-SAFETY-REMEDIATION.md'
+      - '.github/workflows/persistence-safety-remediation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  owner-persistence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # Frozen E.3C.4A guard applies to the original candidate only.
+          ref: 6f538fe0ae1d18c91bdb8da71d6c98c10a1079b4
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact candidate scope and retained evidence
+        run: |
+          git merge-base --is-ancestor 7741790b65da1ebbd3ee1127162ab98bc89e4300 HEAD
+          git diff --check 7741790b65da1ebbd3ee1127162ab98bc89e4300 HEAD
+          python - <<'PY'
+          import subprocess
+          expected=set(["authorization_candidate/durable_revocation.py","authorization_candidate/revocation_delivery.py","authorization_candidate/tests/test_durable_revocation.py","authorization_candidate/tests/test_persistence_remediation.py","docs/PERSISTENCE-SAFETY-REMEDIATION.md",".github/workflows/persistence-safety-remediation.yml"])
+          actual=set(subprocess.check_output(["git","diff","--name-only","7741790b65da1ebbd3ee1127162ab98bc89e4300","HEAD"],text=True).splitlines())
+          if actual!=expected:
+              raise SystemExit("UNEXPECTED_E3C4A_DELTA")
+          pins={"docs/portable-leaf-vectors-2026-12-01.json":"59b16ab8910621b584e9198fffa39b710401faf4","docs/file-parity-baseline-2026-12-06.json":"84a9958a06fd27d0881b9841bb8a9930b4cf320b","requirements-host.lock.txt":"e9ae4582542aa07327691ab5c4352589377c0c5b","requirements-host.py310-linux-x86_64.lock.txt":"b1647a07730085b744fc2fc127ce1e7a68a54d0f"}
+          for path,blob in pins.items():
+              if subprocess.check_output(["git","hash-object",path],text=True).strip()!=blob:
+                  raise SystemExit("HISTORICAL_PIN_CHANGED:"+path)
+          PY
+      - name: Locked source lab dependencies
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          case "$MATRIX_PYTHON" in
+            3.10) lock=requirements-host.py310-linux-x86_64.lock.txt ;;
+            3.12) lock=requirements-host.lock.txt ;;
+            *) exit 2 ;;
+          esac
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip check
+      - name: Actual owner successor tests normal and optimized
+        run: |
+          python -m unittest discover -s authorization_candidate/tests -p test_persistence_remediation.py -v
+          python -O -m unittest discover -s authorization_candidate/tests -p test_persistence_remediation.py -v
