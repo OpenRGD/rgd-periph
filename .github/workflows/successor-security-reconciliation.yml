@@ -1,0 +1,152 @@
+name: PERIPH E.3C.4C independent successor reconciliation
+on:
+  pull_request:
+    paths:
+      - 'labs/successor_security/**'
+      - 'docs/SUCCESSOR-SECURITY-RECONCILIATION.md'
+      - '.github/workflows/successor-security-reconciliation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    env:
+      CORE_CHECKOUT: ${{ github.workspace }}/.upstream/core-manager
+      MANAGER_CHECKOUT: ${{ github.workspace }}/.upstream/manager
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-module-manager
+          ref: a9e43260151330b3ca5e742a18aef67e8f91ce30
+          path: .upstream/manager
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: b06d556291883006d530590a12663059c510184e
+          path: .upstream/core-manager
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 627d19faa3fa590a905f10be482a66cff9dfc843
+          path: .upstream/core-owner
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: a17c841a21755aa3c72fc8a4d3137937b52137c8
+          path: .upstream/periph-historical
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: 6950697e5f1cc785800db2f5d82b4d5036e358a8
+          path: .upstream/periph-parity
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact source and scope guard
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 3d8e46d49bd06ae7731cc38334e193a6aa1affc9 HEAD
+          git diff --check 3d8e46d49bd06ae7731cc38334e193a6aa1affc9 HEAD
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          def require(value, code):
+              if not value:
+                  raise SystemExit(code)
+          expected = {"docs/SUCCESSOR-SECURITY-RECONCILIATION.md",
+                      "labs/successor_security/compare_io.py",
+                      ".github/workflows/successor-security-reconciliation.yml",
+                      ".github/workflows/bounded-io-remediation.yml"}
+          actual = set(subprocess.check_output(["git","diff","--name-only","3d8e46d49bd06ae7731cc38334e193a6aa1affc9","HEAD"],text=True).splitlines())
+          require(actual == expected, "UNEXPECTED_E3C4C_DELTA")
+          pins = {"manager":"a9e43260151330b3ca5e742a18aef67e8f91ce30",
+                  "core-manager":"b06d556291883006d530590a12663059c510184e",
+                  "core-owner":"627d19faa3fa590a905f10be482a66cff9dfc843",
+                  "periph-historical":"a17c841a21755aa3c72fc8a4d3137937b52137c8",
+                  "periph-parity":"6950697e5f1cc785800db2f5d82b4d5036e358a8"}
+          for name, sha in pins.items():
+              require(subprocess.check_output(["git","-C",".upstream/"+name,"rev-parse","HEAD"],text=True).strip() == sha, "CHECKOUT:"+name)
+          mp = Path(".upstream/manager")
+          declared = json.loads((mp/"UPSTREAM_PINS.json").read_text())
+          require(declared["sources"]["core"]["commit"] == pins["core-manager"], "MANAGER_ABI_PIN")
+          blobs = {"docs/portable-leaf-vectors-2026-12-01.json":"59b16ab8910621b584e9198fffa39b710401faf4",
+                   "docs/file-parity-baseline-2026-12-06.json":"84a9958a06fd27d0881b9841bb8a9930b4cf320b",
+                   "authorization_candidate/transport.py":"8763a743d1e81a32d59de6a49503cac1f84b1c0d",
+                   "authorization_candidate/durable_revocation.py":"e5fd7621d9e1480e4cfef81d37e4e819c209eb05",
+                   "services/peripheral-manager/host_broker.py":"1f50197c5b9855e587430c21f1120d521fc2927c",
+                   ".upstream/manager/src/rgd_module_manager/transport.py":"015627147568d5be4283cb70302366c8971cade6",
+                   ".upstream/manager/src/rgd_module_manager/console_transport.py":"b668eeadff10bec26c48339b8b37c70c154c026e",
+                   ".upstream/manager/src/rgd_module_manager/operation_transport.py":"f1190676375771587d70bc438e4b516cb59ef72b",
+                   ".upstream/core-manager/contracts/manager-service/v0.1.0/service_contract.py":"e0e68fe7e6d5862e2f850cd921e077821518c2fc",
+                   ".upstream/core-owner/tests_identity/witness_durability/file_comparison.py":"9ddff3da7c3b6f64817e775ac0da3cdc93f762ef"}
+          for path, sha in blobs.items():
+              require(subprocess.check_output(["git","hash-object",path],text=True).strip() == sha, "BLOB:"+path)
+          for name in ("io-parity-baseline-2026-12-02.json","file-parity-baseline-2026-12-06.json"):
+              base = json.loads(Path("docs",name).read_text())
+              require(all(base[k] is False for k in ("normative","accepted","joint_signoff","extraction_approved","operational_authority","actuation_enabled")), "BASE_PROMOTED")
+              require(all(r["status"]=="HOLD" for r in base["leaf_status"]+base["retained_gates"]), "GATE_PROMOTED")
+          PY
+      - name: Existing locked PERIPH and Core source lab dependencies
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          case "$MATRIX_PYTHON" in
+            3.10) lock=requirements-host.py310-linux-x86_64.lock.txt; expected=b1647a07730085b744fc2fc127ce1e7a68a54d0f ;;
+            3.12) lock=requirements-host.lock.txt; expected=e9ae4582542aa07327691ab5c4352589377c0c5b ;;
+            *) exit 2 ;;
+          esac
+          test "$(git hash-object "$lock")" = "$expected"
+          test "$(git hash-object ".upstream/periph-historical/$lock")" = "$expected"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip install 'securesystemslib[crypto]==1.6.0'
+          python -m pip check
+      - name: Current PERIPH and independent Manager seam characterization
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -eo pipefail
+          for flag in '' -O; do
+            python $flag labs/successor_security/compare_io.py
+            for suite in test_bounded_io.py test_revocation_delivery.py test_persistence_remediation.py; do
+              python $flag -m unittest discover -s authorization_candidate/tests -p "$suite" -v
+            done
+          done
+      - name: Actual Core owner persistence and frozen cross-owner FILE observer
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph-historical
+          CORE_B_SCHEMA: ${{ github.workspace }}/.upstream/core-owner/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+          PERIPH_PARITY_CHECKOUT: ${{ github.workspace }}/.upstream/periph-parity
+        run: |
+          set -eo pipefail
+          cd .upstream/core-owner
+          for flag in '' -O; do
+            for suite in write_faults:71 process_crash:94; do
+              log="$RUNNER_TEMP/successor-${suite%:*}$flag.log"
+              python $flag "tests_identity/witness_durability/${suite%:*}.py" 2>&1 | tee "$log"
+              grep -q "^Ran ${suite#*:} tests in " "$log"
+              grep -Fxq 'OK' "$log"
+            done
+            python $flag tests_identity/witness_durability/file_comparison.py root
+          done
+          git diff --exit-code
+          git -C ../periph-historical diff --exit-code
+          git -C ../periph-parity diff --exit-code
+          git -C ../manager diff --exit-code
+          git -C ../core-manager diff --exit-code

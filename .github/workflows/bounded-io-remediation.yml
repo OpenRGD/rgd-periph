@@ -1,4 +1,4 @@
-name: PERIPH E.3C.4B owner-local bounded I/O
+name: PERIPH E.3C.4B owner-local bounded I/O (historical exact-pin replay)
 on:
   pull_request:
     paths:
@@ -19,7 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Exact original candidate; successor tests run in E.3C.4C.
+          ref: 3d8e46d49bd06ae7731cc38334e193a6aa1affc9
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
