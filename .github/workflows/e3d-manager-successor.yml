@@ -1,0 +1,134 @@
+name: PERIPH E.3D owner decision and Manager successor check
+on:
+  pull_request:
+    paths:
+      - 'docs/E3D-NO-EXTRACTION.md'
+      - 'labs/manager_successor/**'
+      - '.github/workflows/e3d-manager-successor.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  successor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    env:
+      CORE_CHECKOUT: ${{ github.workspace }}/.upstream/core-manager
+      MANAGER_CHECKOUT: ${{ github.workspace }}/.upstream/manager
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-module-manager
+          ref: ad995a0d1ec3681d185ced4aa0735e6477524b30
+          path: .upstream/manager
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: b06d556291883006d530590a12663059c510184e
+          path: .upstream/core-manager
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-modules
+          ref: 5cc9c83b5b496b570124407df4a16655348eb5c6
+          path: .upstream/registry-preview
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-modules
+          ref: 0268b3748042d04fd3561553616388368881e04a
+          path: .upstream/registry-legacy
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact source and documentary-only runtime scope
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 0cc9163d7db2eef34a7ba4604122490d2b6f987a HEAD
+          git diff --check 0cc9163d7db2eef34a7ba4604122490d2b6f987a HEAD
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          def require(value, code):
+              if not value:
+                  raise SystemExit(code)
+          actual = set(subprocess.check_output(["git","diff","--name-only","0cc9163d7db2eef34a7ba4604122490d2b6f987a","HEAD"],text=True).splitlines())
+          require(actual == {"docs/E3D-NO-EXTRACTION.md","labs/manager_successor/verify.py",".github/workflows/e3d-manager-successor.yml"}, "SCOPE")
+          pins = {"manager":"ad995a0d1ec3681d185ced4aa0735e6477524b30", "core-manager":"b06d556291883006d530590a12663059c510184e",
+                  "registry-preview":"5cc9c83b5b496b570124407df4a16655348eb5c6",
+                  "registry-legacy":"0268b3748042d04fd3561553616388368881e04a"}
+          for name, sha in pins.items():
+              require(subprocess.check_output(["git","-C",".upstream/"+name,"rev-parse","HEAD"],text=True).strip()==sha, "PIN:"+name)
+          declared=json.loads(Path(".upstream/manager/UPSTREAM_PINS.json").read_text())["sources"]
+          for field, lane in (("core","core-manager"),("registry_preview","registry-preview"),("registry_legacy","registry-legacy")):
+              require(declared[field]["commit"]==pins[lane], "MANAGER_DECLARED_PIN:"+field)
+          blobs={"docs/portable-leaf-vectors-2026-12-01.json":"59b16ab8910621b584e9198fffa39b710401faf4",
+                 "docs/io-parity-baseline-2026-12-02.json":"7c79730abb392141555dfeb0835bd97ef58be5fc",
+                 "docs/file-parity-baseline-2026-12-06.json":"84a9958a06fd27d0881b9841bb8a9930b4cf320b",
+                 "labs/independent_io/parity.py":"345607b3555783e0818105e1bc8f3d3f3e66a548",
+                 "authorization_candidate/tests/test_bounded_io.py":"73d51ff3c051a36a5e731fb2710c6373210778d4",
+                 ".upstream/manager/src/rgd_module_manager/transport.py":"488517c5ea2cac0ecedce75c943e9afc4264f305",
+                 ".upstream/manager/src/rgd_module_manager/console_transport.py":"b639a35fb6015b913c64bd6cf32e04390f15a850",
+                 ".upstream/manager/src/rgd_module_manager/operation_transport.py":"9459101c582973a2adf2876155e7877d22befa8b",
+                 ".upstream/manager/tests/test_transport_budget.py":"7c86a8d83a356d6d56a6c5fd83ae772d2457ff73"}
+          for path, oid in blobs.items():
+              require(subprocess.check_output(["git","hash-object",path],text=True).strip()==oid, "BLOB:"+path)
+          for name in ("io-parity-baseline-2026-12-02.json","file-parity-baseline-2026-12-06.json"):
+              base=json.loads(Path("docs",name).read_text())
+              require(all(base[k] is False for k in ("normative","accepted","joint_signoff","extraction_approved","operational_authority","actuation_enabled")), "BASE_PROMOTED")
+              require(all(r["status"]=="HOLD" for r in base["leaf_status"]+base["retained_gates"]), "GATE_PROMOTED")
+          PY
+      - name: Existing PERIPH hash-locked lab profile
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          case "$MATRIX_PYTHON" in
+            3.10) lock=requirements-host.py310-linux-x86_64.lock.txt; expected=b1647a07730085b744fc2fc127ce1e7a68a54d0f ;;
+            3.12) lock=requirements-host.lock.txt; expected=e9ae4582542aa07327691ab5c4352589377c0c5b ;;
+            *) exit 2 ;;
+          esac
+          test "$(git hash-object "$lock")" = "$expected"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip check
+      - name: Independently authored PERIPH comparator on exact Manager #10
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python labs/manager_successor/verify.py
+          python -O labs/manager_successor/verify.py
+      - name: Re-execute existing Manager budget suite separately
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/manager-owner-venv"
+          py="$RUNNER_TEMP/manager-owner-venv/bin/python"
+          "$py" -m pip install jsonschema==4.23.0 packaging==25.0 build==1.3.0 setuptools==80.9.0 wheel==0.45.1 tuf==7.0.1 'securesystemslib[crypto]==1.6.0'
+          core="$CORE_CHECKOUT/contracts"
+          root="$MANAGER_CHECKOUT"
+          registry="$GITHUB_WORKSPACE/.upstream/registry-preview"
+          old="$GITHUB_WORKSPACE/.upstream/registry-legacy"
+          shared="$core/module-publication/v0.1.0:$core/release-ledger/v0.1.0:$core/release-admission/v0.1.0:$core/module-planning/v0.1.0:$core/manager-service/v0.1.0"
+          full="$root/src:$shared:$core/publication-trust/v0.1.0:$core/build-provenance/v0.1.0:$registry:$registry/tests_trust:$registry/tests_ledger:$registry/tests_admission"
+          export PYTHONPATH="$old:$full:$root/tests:$registry/tests"
+          cd "$root"
+          for flag in '' -O; do
+            log="$RUNNER_TEMP/manager-budget$flag.log"
+            "$py" $flag tests/test_transport_budget.py 2>&1 | tee "$log"
+            grep -q '^Ran 17 tests in ' "$log"
+            grep -Fxq 'OK' "$log"
+          done
+          git diff --exit-code
+          git -C "$CORE_CHECKOUT" diff --exit-code
+          git -C "$registry" diff --exit-code
+          git -C "$old" diff --exit-code
